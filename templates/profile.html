@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rescue Loop — User Profile</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; background: #f4f7f6; }
+        .card { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        input { width: 100%; padding: 8px; margin: 6px 0 14px; box-sizing: border-box; }
+        button { background: #1e6b52; color: white; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; width: 100%; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .alert { padding: 10px; margin-bottom: 16px; border-radius: 4px; background: #e3f7ec; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <span>Logged in as <strong>{{ user.name }}</strong> ({{ user.role }})</span>
+        <a href="/logout">Log out</a>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert">{{ messages[0] }}</div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Profile Settings</h2>
+        <form method="POST" action="/profile">
+            <label>Name</label>
+            <input type="text" name="name" value="{{ user.name }}" required>
+            <label>Email (read-only)</label>
+            <input type="email" value="{{ user.email }}" disabled>
+            <label>Phone</label>
+            <input type="text" name="phone" value="{{ user.phone or '' }}">
+            <label>Address</label>
+            <input type="text" name="address" value="{{ user.address or '' }}">
+            <button type="submit">Save Changes</button>
+        </form>
+    </div>
+</body>
+</html>

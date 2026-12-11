@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rescue Loop — Login & Register</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; background: #f4f7f6; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .card { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        input, select { width: 100%; padding: 8px; margin: 6px 0 14px; box-sizing: border-box; }
+        button { background: #1e6b52; color: white; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; width: 100%; }
+        .alert { padding: 10px; margin-bottom: 16px; border-radius: 4px; background: #ffe5e5; color: #900; }
+    </style>
+</head>
+<body>
+    <h1>Rescue Loop</h1>
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert">{{ messages[0] }}</div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="grid">
+        <div class="card">
+            <h2>Sign In</h2>
+            <form method="POST" action="/login">
+                <label>Email</label>
+                <input type="email" name="email" required>
+                <label>Password</label>
+                <input type="password" name="password" required>
+                <button type="submit">Log In</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Create Account</h2>
+            <form method="POST" action="/register">
+                <label>Full Name / Organization</label>
+                <input type="text" name="name" required>
+                <label>Email</label>
+                <input type="email" name="email" required>
+                <label>Password (min 6 chars)</label>
+                <input type="password" name="password" minlength="6" required>
+                <label>Role</label>
+                <select name="role">
+                    <option value="Household">Household</option>
+                    <option value="Charity">Charity</option>
+                    <option value="Store">Store</option>
+                </select>
+                <label>Phone</label>
+                <input type="text" name="phone">
+                <label>Address</label>
+                <input type="text" name="address" placeholder="e.g., 12 Green Street">
+                <button type="submit">Register</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
