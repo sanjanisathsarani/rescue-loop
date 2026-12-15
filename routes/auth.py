@@ -1,44 +1,85 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+import re
+from flask import Blueprint, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_db
 
 auth_bp = Blueprint("auth", __name__)
 
-@auth_bp.route("/register", methods=["POST"])
+AREA_COORDS = {
+    "Central": (2.0, 3.0),
+    "North": (4.0, 7.0),
+    "East": (7.0, 3.0),
+    "Harbour": (9.0, 3.0),
+}
+
+@auth_bp.route("/")
+def home():
+    if "user_id" in session:
+        return redirect(url_for("auth.users_list"))
+    return render_template("home.html")
+
+@auth_bp.route("/register", methods=["GET", "POST"])
 def register():
-    name = request.form.get("name", "").strip()
-    email = request.form.get("email", "").strip().lower()
-    password = request.form.get("password", "")
-    role = request.form.get("role", "Household")
-    phone = request.form.get("phone", "").strip()
-    address = request.form.get("address", "").strip()
+    if request.method == "POST":
+        form = request.form
+        name = form.get("name", "").strip()
+        email = form.get("email", "").strip().lower()
+        phone = form.get("phone", "").strip()
+        role = form.get("role", "Household")
+        area = form.get("area", "Central")
+        notifications = form.get("notifications", "Push")
+        password = form.get("password", "")
+        confirm = form.get("confirm_password", "")
+        safety = form.get("safety_agreed")
 
-    if not name or not email or len(password) < 6:
-        flash("Please fill in your name, email, and a password of at least 6 characters.")
-        return redirect(url_for("auth.login"))
+        errors = []
+        if not name:
+            errors.append("Enter a name.")
+        if not re.match(r"^\+?[0-9\s\-]{7,15}$", phone):
+            errors.append("Enter a valid phone number (7 to 15 digits, e.g. +1 555-0100).")
+        if not re.match(r"^[^@]+@[^@]+\.[^@]+$", email):
+            errors.append("Enter a valid email address.")
+        if len(password) < 8 or not re.search(r"[A-Za-z]", password) or not re.search(r"[0-9]", password):
+            errors.append("Password needs at least 8 characters, with a letter and a number.")
+        elif password != confirm:
+            errors.append("Passwords do not match.")
+        if not safety:
+            errors.append("Please accept the food-safety notice to continue.")
 
-    pw_hash = generate_password_hash(password)
-    conn = get_db()
-    cur = conn.cursor()
-    try:
+        if errors:
+            return render_template("register.html", errors=errors, form=form)
+
+        loc_east, loc_north = AREA_COORDS.get(area, (2.0, 3.0))
+        pw_hash = generate_password_hash(password)
+
+        conn = get_db()
+        cur = conn.cursor(dictionary=True)
+        cur.execute("SELECT user_id FROM Users WHERE email = %s OR phone = %s", (email, phone))
+        if cur.fetchone():
+            cur.close()
+            conn.close()
+            return render_template(
+                "register.html",
+                errors=["An account with that email or phone number already exists."],
+                form=form,
+            )
+
         cur.execute(
             """
-            INSERT INTO Users (name, email, password_hash, role, phone, address)
-            VALUES (%s, %s, %s, %s, %s, %s)
+            INSERT INTO Users (name, email, password_hash, role, phone, area, loc_east, loc_north, notifications)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
-            (name, email, pw_hash, role, phone, address),
+            (name, email, pw_hash, role, phone, area, loc_east, loc_north, notifications),
         )
         conn.commit()
         session["user_id"] = cur.lastrowid
         session["user_name"] = name
         session["user_role"] = role
-        return redirect(url_for("auth.profile"))
-    except Exception as e:
-        flash(f"Registration failed: {e}")
-        return redirect(url_for("auth.login"))
-    finally:
         cur.close()
         conn.close()
+        return redirect(url_for("auth.users_list"))
+
+    return render_template("register.html", form={})
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -57,45 +98,107 @@ def login():
             session["user_id"] = user["user_id"]
             session["user_name"] = user["name"]
             session["user_role"] = user["role"]
-            return redirect(url_for("auth.profile"))
+            return redirect(url_for("auth.users_list"))
 
-        flash("Invalid email or password.")
-        return redirect(url_for("auth.login"))
+        return render_template("login.html", errors=["Email or password is incorrect."], email=email)
 
     return render_template("login.html")
 
-@auth_bp.route("/profile", methods=["GET", "POST"])
-def profile():
+@auth_bp.route("/demo-login", methods=["POST"])
+def demo_login():
+    conn = get_db()
+    cur = conn.cursor(dictionary=True)
+    cur.execute("SELECT * FROM Users WHERE email = 'maya@example.com'")
+    user = cur.fetchone()
+
+    if not user:
+        pw_hash = generate_password_hash("rescue123")
+        cur.execute(
+            """
+            INSERT INTO Users (name, email, password_hash, role, phone, area, loc_east, loc_north, notifications)
+            VALUES ('Maya Fernando', 'maya@example.com', %s, 'Household', '+1 555-0101', 'Central', 2.0, 3.0, 'Push')
+            """,
+            (pw_hash,),
+        )
+        conn.commit()
+        user_id = cur.lastrowid
+        user_name = "Maya Fernando"
+        user_role = "Household"
+    else:
+        user_id = user["user_id"]
+        user_name = user["name"]
+        user_role = user["role"]
+
+    cur.close()
+    conn.close()
+
+    session["user_id"] = user_id
+    session["user_name"] = user_name
+    session["user_role"] = user_role
+    return redirect(url_for("auth.users_list"))
+
+@auth_bp.route("/users")
+def users_list():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
+
+    edit_id = request.args.get("edit_id", type=int)
+    conn = get_db()
+    cur = conn.cursor(dictionary=True)
+    cur.execute("SELECT * FROM Users ORDER BY user_id ASC")
+    users = cur.fetchall()
+
+    edit_user = None
+    if edit_id:
+        cur.execute("SELECT * FROM Users WHERE user_id = %s", (edit_id,))
+        edit_user = cur.fetchone()
+
+    cur.close()
+    conn.close()
+    return render_template("users.html", users=users, edit_user=edit_user)
+
+@auth_bp.route("/users/save", methods=["POST"])
+def save_user():
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    user_id = request.form.get("user_id")
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    phone = request.form.get("phone", "").strip()
+    role = request.form.get("role", "Household")
+    loc_east = float(request.form.get("loc_east", 2.0))
+    loc_north = float(request.form.get("loc_north", 3.0))
+    notifications = request.form.get("notifications", "Push")
 
     conn = get_db()
     cur = conn.cursor(dictionary=True)
 
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        phone = request.form.get("phone", "").strip()
-        address = request.form.get("address", "").strip()
-
+    if user_id:
         cur.execute(
             """
             UPDATE Users
-            SET name = %s, phone = %s, address = %s
+            SET name = %s, email = %s, phone = %s, role = %s, loc_east = %s, loc_north = %s, notifications = %s
             WHERE user_id = %s
             """,
-            (name, phone, address, session["user_id"]),
+            (name, email, phone, role, loc_east, loc_north, notifications, user_id),
         )
-        conn.commit()
-        session["user_name"] = name
-        flash("Profile updated successfully!")
+    else:
+        pw_hash = generate_password_hash("rescue123")
+        cur.execute(
+            """
+            INSERT INTO Users (name, email, password_hash, role, phone, area, loc_east, loc_north, notifications)
+            VALUES (%s, %s, %s, %s, %s, 'Central', %s, %s, %s)
+            """,
+            (name, email, pw_hash, role, phone, loc_east, loc_north, notifications),
+        )
 
-    cur.execute("SELECT * FROM Users WHERE user_id = %s", (session["user_id"],))
-    user = cur.fetchone()
+    conn.commit()
     cur.close()
     conn.close()
-    return render_template("profile.html", user=user)
+    return redirect(url_for("auth.users_list"))
 
 @auth_bp.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("auth.login"))
+    return redirect(url_for("auth.home"))
