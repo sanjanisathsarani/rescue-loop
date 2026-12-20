@@ -1,7 +1,10 @@
 from flask import Flask, jsonify
 from db import get_db
+from routes.impact import impact_bp
 
 app = Flask(__name__)
+app.register_blueprint(impact_bp)
+app.register_blueprint(impact_ui)
 
 @app.route("/")
 def index():

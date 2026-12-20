@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from datetime import date
 from typing import Any
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, render_template, request
 from db import get_db
-from logic.impact_insights import compute_insights, validate_impact_entry
+from logic.impact_insights import CATEGORIES, compute_insights, validate_impact_entry
 
 impact_bp = Blueprint("impact", __name__, url_prefix="/api")
 
@@ -132,3 +132,78 @@ def get_insights():
     summary["db_connected"] = db_ok
     summary["dependencies"] = _get_optional_member_fallbacks(user_id)
     return jsonify(summary)
+
+
+impact_ui = Blueprint("impact_ui", __name__)
+
+
+@impact_ui.get("/impact")
+def impact_dashboard():
+    user_id = request.args.get("user_id", type=int)
+    rows, db_ok = _safe_fetch_rows(user_id)
+    summary = compute_insights(rows, date.today())
+    summary["db_connected"] = db_ok
+    summary["dependencies"] = _get_optional_member_fallbacks(user_id)
+    return render_template("impact_dashboard.html", summary=summary)
+
+
+@impact_ui.route("/impact/log", methods=["GET", "POST"])
+def impact_log_page():
+    user_id = request.args.get("user_id", type=int)
+    errors: list[str] = []
+    message: str | None = None
+
+    if request.method == "POST":
+        payload = {
+            "user_id": user_id,
+            "food_name": request.form.get("food_name", ""),
+            "category": request.form.get("category", ""),
+            "outcome": request.form.get("outcome", ""),
+            "weight_kg": request.form.get("weight_kg", 0),
+            "logged_date": date.today(),
+        }
+        existing, db_ok = _safe_fetch_rows(user_id)
+        errors = validate_impact_entry(payload, existing, date.today())
+        if not errors:
+            if not db_ok:
+                message = "Validated in fallback mode (DB not connected yet)."
+            else:
+                conn = get_db()
+                cur = conn.cursor()
+                try:
+                    cur.execute(
+                        """
+                        INSERT INTO ImpactLog (user_id, food_name, category, outcome, weight_kg, logged_date)
+                        VALUES (%s, %s, %s, %s, %s, CURDATE())
+                        """,
+                        (
+                            user_id,
+                            payload["food_name"].strip(),
+                            payload["category"],
+                            payload["outcome"],
+                            float(payload["weight_kg"]),
+                        ),
+                    )
+                    conn.commit()
+                    message = "Entry saved."
+                finally:
+                    cur.close()
+                    conn.close()
+
+    rows, _ = _safe_fetch_rows(user_id)
+    return render_template(
+        "impact_log.html",
+        items=rows,
+        categories=CATEGORIES,
+        errors=errors,
+        message=message,
+    )
+
+
+@impact_ui.get("/impact/insights")
+def impact_insights_page():
+    user_id = request.args.get("user_id", type=int)
+    rows, db_ok = _safe_fetch_rows(user_id)
+    summary = compute_insights(rows, date.today())
+    summary["db_connected"] = db_ok
+    return render_template("impact_insights.html", summary=summary)
