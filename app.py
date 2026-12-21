@@ -3,13 +3,14 @@ from flask import Flask, jsonify
 from dotenv import load_dotenv
 from db import get_db
 from routes.auth import auth_bp
+from routes.rescue import rescue_bp
 
 load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "rescue-loop-dev-secret")
 app.register_blueprint(auth_bp)
-
+app.register_blueprint(rescue_bp)
 @app.route("/health")
 def health():
     conn = get_db()
