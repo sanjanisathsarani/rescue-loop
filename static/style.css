@@ -141,3 +141,360 @@ th { font-size: 12px; color: var(--muted); background: var(--sidebar); }
   .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
   .form-row { grid-template-columns: 1fr; }
 }
+
+
+/* ========================================
+   MEMBER 4 - AUTO-RESCUE MANAGEMENT
+   ======================================== */
+
+.rescue-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.main-content:has(.rescue-page) {
+  min-width: 0;
+}
+
+/* Page header */
+
+.rescue-header {
+  margin-bottom: 24px;
+}
+
+.rescue-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.rescue-header p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Summary card */
+
+.rescue-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.rescue-summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--green);
+  border-radius: 10px;
+  padding: 20px;
+  min-width: 240px;
+}
+
+.rescue-summary-card h3 {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.rescue-count {
+  display: block;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+
+.rescue-summary-card p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Main rescue card */
+
+.rescue-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.rescue-card-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rescue-card-header h2 {
+  font-size: 19px;
+  margin-bottom: 5px;
+}
+
+.rescue-card-header p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Rescue table */
+
+.rescue-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.rescue-table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  border: none;
+  border-radius: 0;
+}
+
+.rescue-table th {
+  padding: 14px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--sidebar);
+  color: var(--muted);
+}
+
+.rescue-table td {
+  padding: 16px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rescue-table tbody tr:hover {
+  background: var(--bg);
+}
+
+.rescue-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rescue-food-name {
+  font-weight: 600;
+}
+
+/* Risk status badges */
+
+.rescue-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rescue-use-soon {
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #f1d675;
+}
+
+.rescue-critical {
+  background: #fdeaea;
+  color: #9b1c1c;
+  border: 1px solid #e5a5a5;
+}
+
+body.dark .rescue-use-soon {
+  background: #423616;
+  color: #ffe08a;
+  border-color: #80651c;
+}
+
+body.dark .rescue-critical {
+  background: #3b1d1d;
+  color: #f8b4b4;
+  border-color: #7a3232;
+}
+
+/* Rescue action buttons */
+
+.rescue-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rescue-actions form {
+  margin: 0;
+}
+
+.rescue-btn {
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.rescue-btn-use {
+  background: var(--green);
+  color: #ffffff;
+  border-color: var(--green);
+}
+
+.rescue-btn-use:hover {
+  background: var(--green-hover);
+}
+
+.rescue-btn-share {
+  background: var(--info-bg);
+  color: var(--text);
+  border-color: var(--info-border);
+}
+
+.rescue-btn-share:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rescue-btn:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+/* Success and error messages */
+
+.rescue-message {
+  padding: 14px 18px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.rescue-message.success {
+  background: #e8f5e9;
+  color: #246a46;
+  border: 1px solid #a5d6a7;
+}
+
+.rescue-message.error {
+  background: var(--err-bg);
+  color: var(--err-text);
+  border: 1px solid var(--err-border);
+}
+
+.rescue-message.info {
+  background: var(--info-bg);
+  color: var(--text);
+  border: 1px solid var(--info-border);
+}
+
+body.dark .rescue-message.success {
+  background: #193b28;
+  color: #a5e6bc;
+  border-color: #39784e;
+}
+
+/* Empty state */
+
+.rescue-empty {
+  padding: 45px 20px;
+  text-align: center;
+}
+
+.rescue-empty h3 {
+  font-size: 18px;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+
+.rescue-empty p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Rescue help section */
+
+.rescue-help {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.rescue-help h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.rescue-help p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.rescue-help p:last-child {
+  margin-bottom: 0;
+}
+
+.rescue-help strong {
+  color: var(--text);
+}
+
+/* Responsive design */
+
+@media (max-width: 768px) {
+  .rescue-header h1 {
+    font-size: 24px;
+  }
+
+  .rescue-summary-card {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rescue-card-header {
+    padding: 16px;
+  }
+
+  .rescue-actions {
+    gap: 6px;
+  }
+
+  .rescue-help {
+    padding: 16px;
+  }
+}
+
+/* END MEMBER 4 - AUTO-RESCUE MANAGEMENT */
+
+/* Auto-Rescue table width adjustment */
+
+.rescue-table {
+  min-width: 580px;
+}
+
+.rescue-table th,
+.rescue-table td {
+  padding: 12px 8px;
+  font-size: 12px;
+}
+
+.rescue-actions {
+  gap: 5px;
+}
+
+.rescue-btn {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.rescue-badge {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.rescue-table th:last-child {
+  min-width: 135px;
+}

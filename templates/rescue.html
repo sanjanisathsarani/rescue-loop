@@ -1,8 +1,138 @@
 {% extends "base.html" %}
 {% block title %}Auto-Rescue | RescueLoop{% endblock %}
+
 {% block app_content %}
 <section class="rescue-page">
-    <h1>Auto-Rescue</h1>
-    <p>Manage at-risk food items and prevent food waste through timely rescue decisions.</p>
+
+    <div class="rescue-header">
+        <h1>Auto-Rescue</h1>
+        <p>
+            Manage at-risk food items and prevent food waste
+            through timely rescue decisions.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="rescue-message {{ category }}" role="status">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="rescue-summary">
+        <div class="rescue-summary-card">
+            <h3>At-Risk Food Items</h3>
+            <span class="rescue-count">{{ items | length }}</span>
+            <p>Items requiring your attention</p>
+        </div>
+    </div>
+
+    <div class="rescue-card">
+
+        <div class="rescue-card-header">
+            <h2>At-Risk Food Items</h2>
+            <p>Choose a rescue action before your food expires.</p>
+        </div>
+
+        {% if items %}
+
+        <div class="rescue-table-wrapper">
+            <table class="rescue-table">
+
+                <thead>
+                    <tr>
+                        <th>Food Name</th>
+                        <th>Quantity</th>
+                        <th>Category</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                        <th>Rescue Decision</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+
+                        <td class="rescue-food-name">
+                            {{ item.name }}
+                        </td>
+
+                        <td>{{ item.quantity }}</td>
+
+                        <td>{{ item.category }}</td>
+
+                        <td>{{ item.expiry_date }}</td>
+
+                        <td>
+                            <span class="rescue-badge {% if item.status == 'Critical' %}rescue-critical{% elif item.status == 'Use Soon' %}rescue-use-soon{% endif %}">
+                                {{ item.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="rescue-actions">
+
+                                <form method="POST"
+                                      action="{{ url_for('rescue.use_item', item_id=item.item_id) }}"
+                                      onsubmit="return confirm('Confirm that this food item has already been used?');">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token }}">
+
+                                    <button type="submit"
+                                            class="rescue-btn rescue-btn-use">
+                                        Use It
+                                    </button>
+
+                                </form>
+
+                                <button type="button"
+                                        class="rescue-btn rescue-btn-share"
+                                        title="Sharing integration coming soon"
+                                        disabled>
+                                    Share It
+                                </button>
+
+                            </div>
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="rescue-empty">
+            <h3>No at-risk food items</h3>
+            <p>You have no food items currently requiring rescue.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="rescue-help">
+        <h3>How does Auto-Rescue work?</h3>
+
+        <p>
+            <strong>Use It:</strong>
+            Mark food as resolved after you have used it.
+        </p>
+
+        <p>
+            <strong>Share It:</strong>
+            Make eligible food available for sharing.
+            This feature is coming soon.
+        </p>
+    </div>
+
 </section>
 {% endblock %}
