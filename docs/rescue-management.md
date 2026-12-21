@@ -158,3 +158,35 @@ Automated regression testing, mobile layout testing and complete integration tes
 The initial manual Auto-Rescue interface, Use It functionality and Share It validation have been implemented and manually tested.
 
 Automatic rescue processing, background scheduling, sharing integration and advanced rescue features remain under development.
+## APScheduler Integration
+
+- Background scheduler implemented using APScheduler.
+- Automatic rescue checks execute every five minutes.
+- Scheduler connects to the MySQL database.
+- Detects food items with Use Soon or Critical status.
+- Excludes items with existing open or locked listings.
+- Logs potential rescue candidate counts.
+- Handles database errors and closes connections.
+
+## Automatic Rescue Eligibility
+
+- Provisional 24-hour waiting period.
+- User consent validation.
+- Risk status validation.
+- Duplicate listing prevention.
+- Missing risk timestamp protection.
+
+## Automated Testing
+
+- Added tests/test_rescue.py.
+- Implemented 16 unit tests for rescue decision logic.
+- Successfully verified scheduled database detection.
+
+## Pending Integration
+
+- Confirm the 24-hour rule with the team.
+- Add automatic sharing consent storage.
+- Add risk detection timestamp storage.
+- Integrate automatic listing creation.
+- Implement claim timeout processing.
+- Configure production scheduler execution.
