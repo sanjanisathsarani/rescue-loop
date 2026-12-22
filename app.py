@@ -1,8 +1,8 @@
 from flask import Flask, jsonify
 from db import get_db
-
+from routes.risk_recipes import risk_recipes_bp
 app = Flask(__name__)
-
+app.register_blueprint(risk_recipes_bp)
 @app.route("/")
 def index():
     return "Rescue Loop is running! Visit /health to test the database connection."
