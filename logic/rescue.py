@@ -1,12 +1,14 @@
+
 """Food rescue decision management module."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 ACTION_USE = "use"
 ACTION_SHARE = "share"
 AUTO_RESCUE_HOURS = 24
 
 AT_RISK_STATUSES = ("Use Soon", "Critical")
+AUTO_RESCUE_STATUS = "Critical"
 
 
 def is_valid_rescue_action(action):
@@ -17,6 +19,21 @@ def is_valid_rescue_action(action):
 def is_rescue_eligible(status):
     """Check whether a food item has an eligible risk status."""
     return status in AT_RISK_STATUSES
+
+
+def is_food_expired(expiry_date, now=None):
+    """Check whether food is expired or has an invalid expiry date."""
+
+    if now is None:
+        now = datetime.now()
+
+    if isinstance(expiry_date, datetime):
+        expiry_date = expiry_date.date()
+
+    if not isinstance(expiry_date, date):
+        return True
+
+    return expiry_date <= now.date()
 
 
 def is_auto_rescue_due(risk_detected_at, now=None):
@@ -40,13 +57,18 @@ def is_auto_rescue_eligible(
     risk_detected_at,
     consent,
     has_active_listing=False,
-    now=None
+    now=None,
+    expiry_date=None
 ):
     """Check whether an item qualifies for automatic rescue."""
 
+    if now is None:
+        now = datetime.now()
+
     return (
-        is_rescue_eligible(status)
+        status == AUTO_RESCUE_STATUS
         and consent is True
         and not has_active_listing
+        and not is_food_expired(expiry_date, now)
         and is_auto_rescue_due(risk_detected_at, now)
     )

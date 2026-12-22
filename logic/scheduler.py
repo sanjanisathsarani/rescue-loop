@@ -1,8 +1,11 @@
+
 """Background scheduler for automatic food rescue."""
 
 import logging
+from datetime import datetime
 from apscheduler.schedulers.background import BackgroundScheduler
 from db import get_db
+from logic.rescue import is_food_expired, AUTO_RESCUE_STATUS
 
 logger = logging.getLogger(__name__)
 
@@ -10,7 +13,7 @@ scheduler = BackgroundScheduler()
 
 
 def process_auto_rescue():
-    """Detect at-risk food items without modifying records."""
+    """Detect potential rescue candidates without modifying records."""
 
     logger.info("Automatic rescue check started.")
 
@@ -24,20 +27,42 @@ def process_auto_rescue():
         cursor.execute("""
             SELECT item_id, owner_id, name, status, expiry_date
             FROM Items
-            WHERE status IN ('Use Soon', 'Critical')
+            WHERE status = %s
             AND NOT EXISTS (
                 SELECT 1
                 FROM Listings
                 WHERE Listings.item_id = Items.item_id
                 AND Listings.status IN ('open', 'locked')
             )
-        """)
+        """, (AUTO_RESCUE_STATUS,))
 
         items = cursor.fetchall()
 
+        now = datetime.now()
+
+        candidates = []
+        excluded_count = 0
+
+        for item in items:
+            if is_food_expired(item["expiry_date"], now):
+                excluded_count += 1
+                continue
+
+            candidates.append(item)
+
+        logger.info(
+            "Found %s Critical items without active listings.",
+            len(items)
+        )
+
+        logger.info(
+            "Excluded %s items with expired or invalid expiry dates.",
+            excluded_count
+        )
+
         logger.info(
             "Found %s potential rescue candidates.",
-            len(items)
+            len(candidates)
         )
 
         logger.info("Automatic rescue check completed.")
