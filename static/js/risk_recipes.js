@@ -84,7 +84,8 @@ function createRiskCard(item) {
         progress.className = "rr-progress";
 
         const fill = document.createElement("div");
-        fill.className = "rr-progress-fill";
+        fill.className = "rr-progress-fill " +
+            (statusClasses.get(item.risk_status) || "rr-unknown");
         fill.style.width = `${percentage}%`;
 
         progress.appendChild(fill);

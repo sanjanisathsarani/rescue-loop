@@ -101,3 +101,22 @@
     color: #6b7280;
     margin-bottom: 12px;
 }
+.rr-progress-fill.rr-safe {
+    background: #16a34a;
+}
+
+.rr-progress-fill.rr-use-soon {
+    background: #eab308;
+}
+
+.rr-progress-fill.rr-critical {
+    background: #ea580c;
+}
+
+.rr-progress-fill.rr-expired {
+    background: #dc2626;
+}
+
+.rr-progress-fill.rr-unknown {
+    background: #9ca3af;
+}
