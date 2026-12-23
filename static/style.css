@@ -498,3 +498,17 @@ body.dark .rescue-message.success {
 .rescue-table th:last-child {
   min-width: 135px;
 }
+
+/* Automatic Rescue Conditions list styling */
+
+.rescue-page .rescue-help ul {
+    padding-left: 24px;
+    margin: 12px 0 16px;
+    list-style-type: disc;
+}
+
+.rescue-page .rescue-help li {
+    margin-bottom: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+}

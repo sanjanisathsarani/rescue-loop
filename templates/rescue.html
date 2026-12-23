@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block title %}Auto-Rescue | RescueLoop{% endblock %}
 
@@ -22,6 +23,15 @@
         {% endif %}
     {% endwith %}
 
+    <div class="rescue-message info" role="status">
+        <strong>Automatic Sharing: Not Yet Active</strong>
+        <p>
+            Automatic rescue eligibility checks are available.
+            Automatic sharing will become available after
+            sharing module integration is completed.
+        </p>
+    </div>
+
     <div class="rescue-summary">
         <div class="rescue-summary-card">
             <h3>At-Risk Food Items</h3>
@@ -34,7 +44,7 @@
 
         <div class="rescue-card-header">
             <h2>At-Risk Food Items</h2>
-            <p>Choose a rescue action before your food expires.</p>
+            <p>Choose an appropriate rescue action before your food expires.</p>
         </div>
 
         {% if items %}
@@ -123,6 +133,18 @@
         <h3>How does Auto-Rescue work?</h3>
 
         <p>
+            <strong>Use Soon:</strong>
+            Food requires attention and is eligible
+            for manual rescue decisions.
+        </p>
+
+        <p>
+            <strong>Critical:</strong>
+            Food requires urgent attention and may
+            qualify for automatic rescue.
+        </p>
+
+        <p>
             <strong>Use It:</strong>
             Mark food as resolved after you have used it.
         </p>
@@ -132,6 +154,33 @@
             Make eligible food available for sharing.
             This feature is coming soon.
         </p>
+
+        <h3>Automatic Rescue Conditions</h3>
+
+        <ul>
+            <li>The food item must have Critical status.</li>
+            <li>The item must remain Critical for at least 24 hours.</li>
+            <li>The owner must explicitly consent to automatic sharing.</li>
+            <li>A valid Critical timestamp must exist.</li>
+            <li>No active sharing listing may exist.</li>
+            <li>The expiry date must be valid and in the future.</li>
+        </ul>
+
+        <p>
+            <strong>Food Safety:</strong>
+            Automatic rescue excludes food expiring today,
+            expired food and food with missing or invalid
+            expiry dates. A future expiry date alone does
+            not guarantee food safety.
+        </p>
+
+        <p>
+            <strong>Current Availability:</strong>
+            Automatic listing creation is not yet enabled.
+            Users can continue using available manual
+            rescue functionality.
+        </p>
+
     </div>
 
 </section>
