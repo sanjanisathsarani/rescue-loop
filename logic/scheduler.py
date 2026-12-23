@@ -1,11 +1,13 @@
-
 """Background scheduler for automatic food rescue."""
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from apscheduler.schedulers.background import BackgroundScheduler
 from db import get_db
-from logic.rescue import is_food_expired, AUTO_RESCUE_STATUS
+from logic.rescue import (
+    is_auto_rescue_eligible,
+    AUTO_RESCUE_STATUS
+)
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +15,7 @@ scheduler = BackgroundScheduler()
 
 
 def process_auto_rescue():
-    """Detect potential rescue candidates without modifying records."""
+    """Detect eligible rescue candidates without modifying records."""
 
     logger.info("Automatic rescue check started.")
 
@@ -25,26 +27,44 @@ def process_auto_rescue():
         cursor = conn.cursor(dictionary=True)
 
         cursor.execute("""
-            SELECT item_id, owner_id, name, status, expiry_date
-            FROM Items
-            WHERE status = %s
+            SELECT
+                i.item_id,
+                i.owner_id,
+                i.name,
+                i.status,
+                i.expiry_date,
+                i.critical_since,
+                u.auto_share_consent
+            FROM Items i
+            JOIN Users u ON i.owner_id = u.user_id
+            WHERE i.status = %s
             AND NOT EXISTS (
                 SELECT 1
-                FROM Listings
-                WHERE Listings.item_id = Items.item_id
-                AND Listings.status IN ('open', 'locked')
+                FROM Listings l
+                WHERE l.item_id = i.item_id
+                AND l.status IN ('open', 'locked')
             )
         """, (AUTO_RESCUE_STATUS,))
 
         items = cursor.fetchall()
 
-        now = datetime.now()
+        now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+        now_local = datetime.now()
 
         candidates = []
         excluded_count = 0
 
         for item in items:
-            if is_food_expired(item["expiry_date"], now):
+
+            if not is_auto_rescue_eligible(
+                status=item["status"],
+                risk_detected_at=item["critical_since"],
+                consent=item["auto_share_consent"] == 1,
+                has_active_listing=False,
+                now=now_utc,
+                expiry_date=item["expiry_date"],
+                expiry_now=now_local
+            ):
                 excluded_count += 1
                 continue
 
@@ -56,16 +76,18 @@ def process_auto_rescue():
         )
 
         logger.info(
-            "Excluded %s items with expired or invalid expiry dates.",
+            "Excluded %s ineligible items.",
             excluded_count
         )
 
         logger.info(
-            "Found %s potential rescue candidates.",
+            "Found %s eligible automatic rescue candidates.",
             len(candidates)
         )
 
         logger.info("Automatic rescue check completed.")
+
+        return candidates
 
     except Exception:
         logger.exception("Automatic rescue check failed.")
