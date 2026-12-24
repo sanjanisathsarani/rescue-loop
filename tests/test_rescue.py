@@ -1,7 +1,6 @@
-
 """Unit tests for food rescue decision logic."""
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from logic.rescue import (
     is_valid_rescue_action,
@@ -9,6 +8,7 @@ from logic.rescue import (
     is_food_expired,
     is_auto_rescue_due,
     is_auto_rescue_eligible,
+    normalize_utc_timestamp,
 )
 
 NOW = datetime(2026, 12, 21, 12, 0)
@@ -187,4 +187,120 @@ def test_auto_rescue_invalid_expiry():
     assert is_auto_rescue_eligible(
         "Critical", RISK_TIME, True,
         now=NOW, expiry_date="invalid"
+    ) is False
+
+
+# UTC timestamp normalization tests
+
+def test_normalize_naive_utc_timestamp():
+    assert normalize_utc_timestamp(NOW) == NOW
+
+
+def test_normalize_aware_utc_timestamp():
+    aware_time = NOW.replace(tzinfo=timezone.utc)
+
+    assert normalize_utc_timestamp(aware_time) == NOW
+
+
+def test_normalize_non_utc_timestamp():
+    local_timezone = timezone(
+        timedelta(hours=5, minutes=30)
+    )
+
+    local_time = datetime(
+        2026, 12, 21, 17, 30,
+        tzinfo=local_timezone
+    )
+
+    assert normalize_utc_timestamp(local_time) == NOW
+
+
+def test_normalize_invalid_timestamp():
+    assert normalize_utc_timestamp("invalid") is None
+
+
+def test_normalize_missing_timestamp():
+    assert normalize_utc_timestamp(None) is None
+
+
+# Additional timestamp validation tests
+
+def test_rescue_invalid_risk_timestamp():
+    assert is_auto_rescue_due("invalid", NOW) is False
+
+
+def test_rescue_date_only_timestamp():
+    assert is_auto_rescue_due(NOW.date(), NOW) is False
+
+
+def test_rescue_invalid_current_time():
+    assert is_auto_rescue_due(
+        RISK_TIME, "invalid"
+    ) is False
+
+
+def test_rescue_future_risk_timestamp():
+    future_time = NOW + timedelta(hours=1)
+
+    assert is_auto_rescue_due(
+        future_time, NOW
+    ) is False
+
+
+def test_rescue_aware_risk_naive_current_time():
+    aware_risk_time = RISK_TIME.replace(
+        tzinfo=timezone.utc
+    )
+
+    assert is_auto_rescue_due(
+        aware_risk_time, NOW
+    ) is True
+
+
+def test_rescue_naive_risk_aware_current_time():
+    aware_now = NOW.replace(tzinfo=timezone.utc)
+
+    assert is_auto_rescue_due(
+        RISK_TIME, aware_now
+    ) is True
+
+
+def test_rescue_timezone_offset_exactly_24_hours():
+    local_timezone = timezone(
+        timedelta(hours=5, minutes=30)
+    )
+
+    risk_time = datetime(
+        2026, 12, 20, 17, 30,
+        tzinfo=local_timezone
+    )
+
+    aware_now = NOW.replace(tzinfo=timezone.utc)
+
+    assert is_auto_rescue_due(
+        risk_time, aware_now
+    ) is True
+
+
+# Additional eligibility protection tests
+
+def test_food_invalid_expiry_reference_time():
+    assert is_food_expired(
+        FUTURE_EXPIRY, "invalid"
+    ) is True
+
+
+def test_auto_rescue_invalid_timestamp():
+    assert is_auto_rescue_eligible(
+        "Critical", "invalid", True,
+        now=NOW, expiry_date=FUTURE_EXPIRY
+    ) is False
+
+
+def test_auto_rescue_invalid_expiry_reference():
+    assert is_auto_rescue_eligible(
+        "Critical", RISK_TIME, True,
+        now=NOW,
+        expiry_date=FUTURE_EXPIRY,
+        expiry_now="invalid"
     ) is False
