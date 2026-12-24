@@ -20,11 +20,32 @@ def is_rescue_eligible(status):
     return status in AT_RISK_STATUSES
 
 
+def normalize_utc_timestamp(value):
+    """Convert a valid timestamp to timezone-naive UTC."""
+
+    if not isinstance(value, datetime):
+        return None
+
+    try:
+        if value.utcoffset() is not None:
+            return value.astimezone(timezone.utc).replace(
+                tzinfo=None
+            )
+
+        return value.replace(tzinfo=None)
+
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
 def is_food_expired(expiry_date, now=None):
     """Check whether food is expired or has an invalid expiry date."""
 
     if now is None:
         now = datetime.now()
+
+    if not isinstance(now, datetime):
+        return True
 
     if isinstance(expiry_date, datetime):
         expiry_date = expiry_date.date()
@@ -38,17 +59,26 @@ def is_food_expired(expiry_date, now=None):
 def is_auto_rescue_due(risk_detected_at, now=None):
     """Check whether the 24-hour rescue period has passed."""
 
-    if risk_detected_at is None:
-        return False
-
     if now is None:
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        now = datetime.now(timezone.utc)
 
-    rescue_deadline = risk_detected_at + timedelta(
-        hours=AUTO_RESCUE_HOURS
+    risk_detected_at = normalize_utc_timestamp(
+        risk_detected_at
     )
 
-    return now >= rescue_deadline
+    now = normalize_utc_timestamp(now)
+
+    if risk_detected_at is None or now is None:
+        return False
+
+    if risk_detected_at > now:
+        return False
+
+    elapsed_time = now - risk_detected_at
+
+    return elapsed_time >= timedelta(
+        hours=AUTO_RESCUE_HOURS
+    )
 
 
 def is_auto_rescue_eligible(
@@ -66,7 +96,7 @@ def is_auto_rescue_eligible(
         expiry_now = now if now is not None else datetime.now()
 
     if now is None:
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        now = datetime.now(timezone.utc)
 
     return (
         status == AUTO_RESCUE_STATUS
