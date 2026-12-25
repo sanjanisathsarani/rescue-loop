@@ -44,7 +44,10 @@
 
         <div class="rescue-card-header">
             <h2>At-Risk Food Items</h2>
-            <p>Choose an appropriate rescue action before your food expires.</p>
+            <p>
+                Review food expiry dates and choose an
+                appropriate rescue action.
+            </p>
         </div>
 
         {% if items %}
@@ -75,7 +78,15 @@
 
                         <td>{{ item.category }}</td>
 
-                        <td>{{ item.expiry_date }}</td>
+                        <td>
+                            {{ item.expiry_date if item.expiry_date else 'Unavailable' }}
+
+                            {% if item.expiry_warning %}
+                                <div class="rescue-expiry-warning">
+                                    {{ item.expiry_warning }}
+                                </div>
+                            {% endif %}
+                        </td>
 
                         <td>
                             <span class="rescue-badge {% if item.status == 'Critical' %}rescue-critical{% elif item.status == 'Use Soon' %}rescue-use-soon{% endif %}">
@@ -88,14 +99,15 @@
 
                                 <form method="POST"
                                       action="{{ url_for('rescue.use_item', item_id=item.item_id) }}"
-                                      onsubmit="return confirm('Confirm that this food item has already been used?');">
+                                      onsubmit="return confirm('Confirm that this food item has already been used? This action only records previous use and is not a recommendation to consume the food.');">
 
                                     <input type="hidden"
                                            name="csrf_token"
                                            value="{{ csrf_token }}">
 
                                     <button type="submit"
-                                            class="rescue-btn rescue-btn-use">
+                                            class="rescue-btn rescue-btn-use"
+                                            title="Record food that has already been used">
                                         Use It
                                     </button>
 
@@ -146,13 +158,42 @@
 
         <p>
             <strong>Use It:</strong>
-            Mark food as resolved after you have used it.
+            Record food that has already been used.
+            This action does not recommend consuming
+            expired or unsafe food.
         </p>
 
         <p>
             <strong>Share It:</strong>
             Make eligible food available for sharing.
             This feature is coming soon.
+        </p>
+
+        <h3>Understanding Expiry Warnings</h3>
+
+        <p>
+            <strong>Expired:</strong>
+            The recorded expiry date has passed.
+            Do not consume or share expired food.
+        </p>
+
+        <p>
+            <strong>Expires Today:</strong>
+            The recorded expiry date is today.
+            The item is excluded from automatic rescue
+            under the current conservative expiry policy.
+        </p>
+
+        <p>
+            <strong>Unavailable or Invalid Expiry Date:</strong>
+            The expiry date cannot be verified.
+            The item is excluded from automatic rescue.
+        </p>
+
+        <p>
+            Risk status and expiry status are separate.
+            A Use Soon or Critical status does not
+            establish that food is safe to consume.
         </p>
 
         <h3>Automatic Rescue Conditions</h3>

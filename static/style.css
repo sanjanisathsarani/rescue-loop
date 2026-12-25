@@ -512,3 +512,17 @@ body.dark .rescue-message.success {
     font-size: 14px;
     line-height: 1.6;
 }
+/* Rescue expiry warning */
+.rescue-page .rescue-expiry-warning {
+    display: block;
+    margin-top: 5px;
+    padding: 4px 8px;
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: normal;
+}

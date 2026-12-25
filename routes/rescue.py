@@ -1,11 +1,15 @@
+
 import secrets
+from datetime import date, datetime
+
 from flask import Blueprint, render_template, session, redirect, url_for, request, flash
 from db import get_db
 from logic.rescue import (
     ACTION_USE,
     ACTION_SHARE,
     is_valid_rescue_action,
-    is_rescue_eligible
+    is_rescue_eligible,
+    is_food_expired
 )
 
 rescue_bp = Blueprint("rescue", __name__)
@@ -17,6 +21,30 @@ def get_csrf_token():
         session["rescue_csrf_token"] = secrets.token_hex(32)
 
     return session["rescue_csrf_token"]
+
+
+def get_expiry_warning(expiry_date, now=None):
+    """Return an expiry warning for the rescue interface."""
+
+    if now is None:
+        now = datetime.now()
+
+    if not is_food_expired(expiry_date, now):
+        return None
+
+    if isinstance(expiry_date, datetime):
+        expiry_date = expiry_date.date()
+
+    if not isinstance(expiry_date, date):
+        return "Expiry date unavailable or invalid"
+
+    if not isinstance(now, datetime):
+        return "Expiry date could not be verified"
+
+    if expiry_date == now.date():
+        return "Expires today"
+
+    return "Expired"
 
 
 # Auto-Rescue page
@@ -40,6 +68,14 @@ def auto_rescue():
 
     cursor.close()
     conn.close()
+
+    expiry_now = datetime.now()
+
+    for item in items:
+        item["expiry_warning"] = get_expiry_warning(
+            item.get("expiry_date"),
+            expiry_now
+        )
 
     return render_template(
         "rescue.html",
