@@ -14,7 +14,7 @@ appropriate rescue actions before food expires.
 - Development branch: `member4/rescue-management`
 - Target: Semester 1
 - Deadline: 5 January 2027
-- Last updated: 26 December 2026
+- Last updated: 27 December 2026
 
 ## 3. Technologies Used
 
@@ -828,7 +828,7 @@ No additional develop merge was required.
 
 ## 11. Development Status
 
-Last updated: 26 December 2026
+Last updated: 27 December 2026
 
 ### Completed
 
@@ -997,7 +997,7 @@ security, testing and reliable operation.
 - Automatic rescue detection remains read-only.
 - Automatic listing creation is not active.
 - Share It listing creation remains pending.
-- Member 5's missing sharing logic requires completion.
+- Member 5's sharing logic module is available, but full integration remains pending.
 - Claim timeout scheduling remains pending.
 - User-facing consent management requires integration.
 - Critical timestamp lifecycle management requires integration.
@@ -1014,4 +1014,108 @@ implementation, not the unfinished integrated system.
 - docs/auto-rescue-migration-proposal.md
 - docs/sharing-rescue-integration.md
 
-Last updated: 26 December 2026
+Last updated: 27 December 2026
+
+
+## 16. Development Update - 27 December 2026
+
+### 16.1 Team Integration
+
+- Merged the latest develop branch.
+- Resolved conflicts in app.py and templates/base.html.
+- Preserved the Auto-Rescue blueprint and scheduler.
+- Verified registration of the integrated application routes.
+- Verified the Auto-Rescue interface in light and dark modes.
+- Verified successful background scheduler execution and shutdown.
+
+### 16.2 Critical Timestamp Management
+
+The manual Use It action now updates the food item
+status to Resolved and clears critical_since within
+the same database transaction.
+
+This prevents outdated Critical timestamps from
+remaining on resolved food items.
+
+### 16.3 Regression Testing
+
+Updated existing rescue route tests and introduced
+two live MySQL regression tests covering:
+
+- Resolving Critical food items.
+- Resolving Use Soon food items.
+- Clearing outdated Critical timestamps.
+- Successful database transaction completion.
+
+### 16.4 Latest Test Results
+
+| Result | Count |
+|---|---:|
+| Total tests | 151 |
+| Passed | 151 |
+| Failed | 0 |
+| Skipped | 0 |
+
+Full test suite execution time: 1.04 seconds.
+
+Live database testing was enabled during verification.
+
+The previous test results are retained as historical
+development records.
+
+### 16.5 Integration Dependencies
+
+Member 3:
+
+- Persist calculated food risk statuses.
+- Record UTC timestamps when items enter Critical.
+- Preserve timestamps while items remain Critical.
+- Clear timestamps when items leave Critical.
+- Record new timestamps when items re-enter Critical.
+- Protect Listed, Claimed and Resolved statuses.
+
+Member 5:
+
+- The logic/sharing.py module is now available.
+- Reusable sharing listing creation remains pending.
+- Independent claim timeout processing remains pending.
+- Transactional eligibility validation remains required.
+- Duplicate listing prevention requires verification.
+- Pickup deadlines and food expiry safeguards require
+  further integration.
+
+Member 1:
+
+- Explicit automatic sharing consent management
+  remains an integration dependency.
+
+Member 6:
+
+- Impact logging integration requires coordination.
+
+### 16.6 Development Commits
+
+| Commit | Description |
+|---|---|
+| b4a2fd0 | Merge develop and preserve Auto-Rescue integration |
+| a2b761f | Clear Critical timestamp when resolving food and add regression tests |
+
+Both commits have been pushed to the Member 4
+development branch.
+
+### 16.7 Current Implementation Status
+
+- Manual Use It functionality: Implemented.
+- Critical timestamp cleanup: Implemented.
+- Automatic rescue eligibility detection: Implemented.
+- Background scheduler: Implemented and verified locally.
+- Manual Share It listing creation: Pending integration.
+- Automatic listing creation: Not active.
+- Claim timeout scheduling: Pending integration.
+- End-to-end sharing verification: Pending.
+
+Automatic rescue detection remains read-only until
+the required integration safeguards are implemented
+and verified.
+
+All development remains within Semester 1 scope.
