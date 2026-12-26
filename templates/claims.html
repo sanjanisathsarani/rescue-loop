@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Claims - Rescue Loop</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('sharing.listings_page', user_id=current_user.user_id if current_user else None) }}">Listings</a>
+    <a href="{{ url_for('sharing.claims_page', user_id=current_user.user_id if current_user else None) }}">Claims</a>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul>
+        {% for category, message in messages %}
+          <li><strong>{{ category }}:</strong> {{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <h1>Claims Management</h1>
+  {% if current_user %}
+    <p>Logged in as: <strong>{{ current_user.name }}</strong> ({{ current_user.role }})</p>
+  {% endif %}
+
+  {% if claims %}
+    <table border="1" cellpadding="6">
+      <thead>
+        <tr>
+          <th>Claim #</th>
+          <th>Item</th>
+          <th>Owner</th>
+          <th>Receiver</th>
+          <th>Window (h)</th>
+          <th>Expires At</th>
+          <th>Status</th>
+          <th>Confirmations</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in claims %}
+          <tr>
+            <td>{{ c.claim_id }}</td>
+            <td>{{ c.item_name }} ({{ c.quantity }})</td>
+            <td>{{ c.owner_name }}</td>
+            <td>{{ c.receiver_name }}</td>
+            <td>{{ c.claim_window_hours }}</td>
+            <td>{{ c.expires_at }}</td>
+            <td>{{ c.status }}</td>
+            <td>
+              Owner: {{ 'Yes' if c.owner_confirmed else 'No' }} |
+              Receiver: {{ 'Yes' if c.receiver_confirmed else 'No' }}
+            </td>
+            <td>
+              {% if c.status == 'active' and current_user and current_user.user_id in (c.owner_id, c.receiver_id) %}
+                <form method="post" action="{{ url_for('sharing.confirm_pickup', claim_id=c.claim_id, user_id=current_user.user_id) }}" style="display:inline;">
+                  <button type="submit">Confirm Pickup</button>
+                </form>
+                <form method="post" action="{{ url_for('sharing.update_claim_window', claim_id=c.claim_id, user_id=current_user.user_id) }}" style="display:inline;">
+                  <input type="number" name="claim_window_hours" min="1" max="48" value="{{ c.claim_window_hours }}" required>
+                  <button type="submit">Update Window</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No claims found.</p>
+  {% endif %}
+</body>
+</html>
