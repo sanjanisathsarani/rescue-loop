@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Food Inventory — RescueLoop{% endblock %}
+{% block app_content %}
+<div class="page-head">
+  <div>
+    <h1>Food Inventory</h1>
+    <p style="color:var(--muted); font-size:13px;">Track household and store food items, storage conditions, and expiry dates.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <h3 style="margin-bottom:12px;">Add Food Item</h3>
+  <form action="{{ url_for('items.add_item') }}" method="POST">
+    <div class="form-row">
+      <div class="field">
+        <label>Food Name</label>
+        <input type="text" name="name" placeholder="e.g., Greek yogurt" required>
+      </div>
+      <div class="field">
+        <label>Quantity</label>
+        <input type="text" name="quantity" placeholder="e.g., 1.5 kg" required>
+      </div>
+    </div>
+    <div class="grid-4" style="align-items:end;">
+      <div class="field" style="margin:0;">
+        <label>Category</label>
+        <select name="category" required>
+          <option>Dairy</option>
+          <option>Produce</option>
+          <option>Bakery</option>
+          <option>Meat &amp; fish</option>
+          <option>Cooked meals</option>
+          <option>Pantry</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0;">
+        <label>Storage</label>
+        <select name="storage" required>
+          <option>Fridge</option>
+          <option>Freezer</option>
+          <option>Pantry</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0;">
+        <label>Shelf Life (Days)</label>
+        <input type="number" name="shelf_life_days" placeholder="e.g., 7" min="0" required>
+      </div>
+      <button type="submit" class="btn btn-green">Add Food</button>
+    </div>
+  </form>
+</div>
+
+<h2 style="font-size:17px; margin-bottom:12px;">My Food Inventory</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Food Name</th>
+      <th>Quantity</th>
+      <th>Category</th>
+      <th>Storage</th>
+      <th>Expiry Date</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td><strong>{{ item.name }}</strong></td>
+      <td>{{ item.quantity }}</td>
+      <td>{{ item.category }}</td>
+      <td>{{ item.storage }}</td>
+      <td>{{ item.expiry_date }}</td>
+      <td style="font-weight:600; color:{% if item.status == 'Critical' %}var(--err-text){% else %}var(--green){% endif %};">
+        {{ item.status }}
+      </td>
+      <td>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <details>
+            <summary class="btn btn-sm" style="list-style:none;">Edit</summary>
+            <form action="{{ url_for('items.edit_item', item_id=item.item_id) }}" method="POST" style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;">
+              <input name="name" value="{{ item.name }}" style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text); font-size:12px;" required>
+              <input name="quantity" value="{{ item.quantity }}" style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text); font-size:12px;" required>
+              <select name="category" style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text); font-size:12px;">
+                {% for category in ['Dairy', 'Produce', 'Bakery', 'Meat & fish', 'Cooked meals', 'Pantry'] %}
+                <option {% if item.category == category %}selected{% endif %}>{{ category }}</option>
+                {% endfor %}
+              </select>
+              <select name="storage" style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text); font-size:12px;">
+                {% for storage in ['Fridge', 'Freezer', 'Pantry'] %}
+                <option {% if item.storage == storage %}selected{% endif %}>{{ storage }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-green">Save</button>
+            </form>
+          </details>
+
+          <form action="{{ url_for('items.delete_item', item_id=item.item_id) }}" method="POST" onsubmit="return confirm('Delete this food item?')">
+            <button type="submit" class="btn btn-sm" style="color:var(--err-text); border-color:var(--err-text);">Delete</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="7" style="text-align:center; color:var(--muted);">No food items added yet.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
