@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Impact Dashboard — Rescue Loop</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    nav a { margin-right: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; }
+    .note { color: #555; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/impact">Dashboard</a>
+    <a href="/impact/log">Impact Log</a>
+    <a href="/impact/insights">Insights &amp; Report</a>
+  </nav>
+  <h1>Impact Dashboard</h1>
+  <p class="note">DB status: {{ "Connected" if summary.db_connected else "Fallback mode (safe defaults)" }}</p>
+  <div class="grid">
+    <div class="card"><strong>Saved (30d)</strong><div>{{ summary.saved_kg }} kg</div></div>
+    <div class="card"><strong>Wasted (30d)</strong><div>{{ summary.wasted_kg }} kg</div></div>
+    <div class="card"><strong>Money Saved</strong><div>${{ summary.money_saved }}</div></div>
+    <div class="card"><strong>CO2 Avoided</strong><div>{{ summary.co2_avoided }} kg</div></div>
+  </div>
+  <h2>Pending Team Dependencies (Fallback)</h2>
+  <ul>
+    <li>Rescue score: {{ summary.dependencies.rescue_score if summary.dependencies.rescue_score is not none else "Pending (Member 4)" }}</li>
+    <li>At-risk items: {{ summary.dependencies.at_risk_items }}</li>
+    <li>Live listings: {{ summary.dependencies.live_listings }}</li>
+    <li>Pending claims: {{ summary.dependencies.pending_claims }}</li>
+  </ul>
+</body>
+</html>

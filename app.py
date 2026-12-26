@@ -2,6 +2,7 @@ import os
 from flask import Flask, jsonify
 from dotenv import load_dotenv
 from db import get_db
+from routes.impact import impact_bp, impact_ui
 from routes.auth import auth_bp
 from routes.risk_recipes import risk_recipes_bp
 
@@ -10,8 +11,11 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "rescue-loop-dev-secret")
 
+app.register_blueprint(impact_bp)
+app.register_blueprint(impact_ui)
 app.register_blueprint(auth_bp)
 app.register_blueprint(risk_recipes_bp)
+
 
 @app.route("/health")
 def health():
