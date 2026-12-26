@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Food Listings - Rescue Loop</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('sharing.listings_page', user_id=current_user.user_id if current_user else None) }}">Listings</a>
+    <a href="{{ url_for('sharing.claims_page', user_id=current_user.user_id if current_user else None) }}">Claims</a>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul>
+        {% for category, message in messages %}
+          <li><strong>{{ category }}:</strong> {{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <h1>Open Food Listings</h1>
+  {% if current_user %}
+    <p>Logged in as: <strong>{{ current_user.name }}</strong> ({{ current_user.role }})</p>
+  {% else %}
+    <p>Viewing as guest. Pass <code>?user_id=1</code> for local testing if not logged in.</p>
+  {% endif %}
+
+  {% if current_user and user_items %}
+    <h2>Create New Listing</h2>
+    <form method="post" action="{{ url_for('sharing.listings_page', user_id=current_user.user_id) }}">
+      <label>Item:
+        <select name="item_id" required>
+          {% for item in user_items %}
+            <option value="{{ item.item_id }}">
+              {{ item.name }} ({{ item.quantity }}, expires {{ item.expiry_date }}, {{ item.status }})
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Pickup Start:
+        <input type="datetime-local" name="pickup_start" required>
+      </label>
+      <label>Pickup End:
+        <input type="datetime-local" name="pickup_end" required>
+      </label>
+      <button type="submit">Publish Listing</button>
+    </form>
+  {% endif %}
+
+  <h2>Available Listings</h2>
+  {% if listings %}
+    <table border="1" cellpadding="6">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Category</th>
+          <th>Expiry</th>
+          <th>Owner</th>
+          <th>Pickup Window</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in listings %}
+          <tr>
+            <td>{{ l.item_name }}</td>
+            <td>{{ l.quantity }}</td>
+            <td>{{ l.category }}</td>
+            <td>{{ l.expiry_date }}</td>
+            <td>{{ l.owner_name }} ({{ l.owner_role }})</td>
+            <td>{{ l.pickup_start }} &rarr; {{ l.pickup_end }}</td>
+            <td>
+              {% if current_user and current_user.user_id != l.owner_id and current_user.role in ('Household', 'Charity') %}
+                <form method="post" action="{{ url_for('sharing.claim_listing', listing_id=l.listing_id, user_id=current_user.user_id) }}" style="display:inline;">
+                  <input type="number" name="claim_window_hours" min="1" max="48" value="6" required>
+                  <button type="submit">Claim</button>
+                </form>
+              {% endif %}
+
+              {% if current_user and current_user.user_id == l.owner_id %}
+                <form method="post" action="{{ url_for('sharing.edit_listing', listing_id=l.listing_id, user_id=current_user.user_id) }}" style="display:inline;">
+                  <input type="datetime-local" name="pickup_start" required>
+                  <input type="datetime-local" name="pickup_end" required>
+                  <button type="submit">Update Window</button>
+                </form>
+                <form method="post" action="{{ url_for('sharing.close_listing', listing_id=l.listing_id, user_id=current_user.user_id) }}" style="display:inline;">
+                  <button type="submit">Close</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No open listings right now.</p>
+  {% endif %}
+</body>
+</html>

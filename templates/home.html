@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}RescueLoop — Home{% endblock %}
+{% block public_content %}
+<section class="hero">
+  <h1>Food that would be wasted finds a new home.</h1>
+  <p>Rescue Loop tracks your food, scores its spoilage risk and automatically offers surplus to people who can use it, before it goes in the bin.</p>
+  <div class="nav-actions" style="justify-content:center;">
+    <a href="{{ url_for('auth.register') }}" class="btn btn-green">Create an account</a>
+    <a href="{{ url_for('auth.login') }}" class="btn">Log in</a>
+  </div>
+</section>
+
+<section class="section">
+  <h2>What Rescue Loop does</h2>
+  <div class="grid-4">
+    <div class="card"><h3>Track and score risk</h3><p>Add food and get a Safe, Use Soon or Critical status from its shelf life.</p></div>
+    <div class="card"><h3>Auto-Rescue</h3><p>Cook it, share it, claim it, and rescue it before it spoils. It acts, not just reminds.</p></div>
+    <div class="card"><h3>AI Food Scanner</h3><p>Snap a photo, confirm the food and grams, and see estimated nutrition.</p></div>
+    <div class="card"><h3>Personal insights</h3><p>See food, money and CO₂ saved, plus advice when the same food keeps being wasted.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>How it works</h2>
+  <div class="grid-5">
+    <div class="card"><span class="step-num">1</span><h3>Add food</h3></div>
+    <div class="card"><span class="step-num">2</span><h3>Risk score</h3></div>
+    <div class="card"><span class="step-num">3</span><h3>Use or share</h3></div>
+    <div class="card"><span class="step-num">4</span><h3>Claim and pick up</h3></div>
+    <div class="card"><span class="step-num">5</span><h3>Better habits</h3></div>
+  </div>
+</section>
+{% endblock %}

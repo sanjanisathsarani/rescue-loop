@@ -1,11 +1,11 @@
-INSERT INTO Users (user_id, name, role, phone, loc_east, loc_north, notifications) VALUES
-(1, 'Maya Fernando', 'Household', '+1 555-0101', 2.0, 3.0, 'Push'),
-(2, 'Daniel Cruz', 'Household', '+1 555-0102', 7.0, 1.0, 'Email'),
-(3, 'Green Basket Café', 'Store', '+1 555-0103', 3.0, 4.0, 'Both'),
-(4, 'Hope Food Bank', 'Charity', '+1 555-0104', 4.0, 5.0, 'Both'),
-(5, 'Sunrise Community Kitchen', 'Charity', '+1 555-0105', 6.0, 6.0, 'Email'),
-(6, 'Harbour Shelter', 'Charity', '+1 555-0106', 9.0, 3.0, 'Push'),
-(7, 'Leo Martin', 'Household', '+1 555-0107', 1.0, 6.0, 'Push');
+INSERT INTO Users (user_id, name, email, password_hash, role, phone, area, loc_east, loc_north, notifications) VALUES
+(1, 'Maya Fernando', 'maya@example.com', 'scrypt:32768:8:1$lL8xQ9mZp2vK4nRt$8b1d4e7f9a2c5b8e1d4f7a0c3b6e9d2f5a8c1b4e7d0a3c6b9e2f5a8c1b4e7d0a3c6b9e2f5a8c1b4e7d0a3c6b9e2f5a8c1b4e7d0a3c6b9e2f5a8c1b4e', 'Household', '+1 555-0101', 'Central', 2.0, 3.0, 'Push'),
+(2, 'Daniel Cruz', 'daniel@example.com', NULL, 'Household', '+1 555-0102', 'East', 7.0, 1.0, 'Email'),
+(3, 'Green Basket Café', 'greenbasket@example.com', NULL, 'Store', '+1 555-0103', 'Central', 3.0, 4.0, 'Both'),
+(4, 'Hope Food Bank', 'hopefood@example.com', NULL, 'Charity', '+1 555-0104', 'Central', 4.0, 5.0, 'Both'),
+(5, 'Sunrise Community Kitchen', 'sunrise@example.com', NULL, 'Charity', '+1 555-0105', 'North', 6.0, 6.0, 'Email'),
+(6, 'Harbour Shelter', 'harbour@example.com', NULL, 'Charity', '+1 555-0106', 'Harbour', 9.0, 3.0, 'Push'),
+(7, 'Leo Martin', 'leo@example.com', NULL, 'Household', '+1 555-0107', 'North', 1.0, 6.0, 'Push');
 
 INSERT INTO Items (item_id, owner_id, name, quantity, category, storage, shelf_life_days, expiry_date, status) VALUES
 (1, 1, 'Greek yogurt', '1.5 kg sealed', 'Dairy', 'Fridge', 10, DATE_ADD(CURDATE(), INTERVAL 1 DAY), 'Critical'),
