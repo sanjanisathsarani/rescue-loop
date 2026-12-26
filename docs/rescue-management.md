@@ -1,4 +1,3 @@
-
 # Rescue Decision Management
 
 ## 1. Overview
@@ -13,6 +12,9 @@ appropriate rescue actions before food expires.
 - Member: Member 4
 - Module: Rescue Decision Management
 - Development branch: `member4/rescue-management`
+- Target: Semester 1
+- Deadline: 5 January 2027
+- Last updated: 26 December 2026
 
 ## 3. Technologies Used
 
@@ -43,17 +45,24 @@ appropriate rescue actions before food expires.
 - Displays the current automatic sharing activation status.
 - Explains automatic rescue eligibility requirements.
 - Provides guidance on manual rescue decisions.
+- Displays individual food expiry warnings.
 - Includes food safety guidance.
 
 ### 4.2 Use It Functionality
 
 - Allows users to record food items that have already been used.
 - Displays a confirmation prompt before submission.
+- Validates user authentication.
+- Validates CSRF tokens.
 - Validates food ownership.
 - Validates rescue eligibility.
 - Prevents resolution of items with active sharing listings.
 - Updates the food item status to Resolved.
 - Displays success and error messages.
+
+The Use It action records previous food usage.
+
+It does not recommend consuming expired or unsafe food.
 
 ### 4.3 Share It Functionality
 
@@ -71,7 +80,7 @@ Actual listing creation is pending integration with
 Member 5's Food Sharing and Claim Management module.
 
 The Share It frontend button remains disabled until
-integration is completed.
+integration is completed and tested.
 
 ### 4.4 Automatic Rescue Eligibility
 
@@ -149,10 +158,13 @@ The scheduler currently performs read-only detection.
 It does not automatically create sharing listings or
 modify food item records.
 
+Scheduler overlap protection does not replace database
+transaction and concurrency protection.
+
 ### 4.7 Timestamp Management
 
-Critical timestamps are stored in UTC using the
-critical_since database column.
+Critical timestamps are intended to be stored in UTC
+using the critical_since database column.
 
 The scheduler uses UTC when calculating the 24-hour
 automatic rescue waiting period.
@@ -189,15 +201,13 @@ Current functionality includes:
 - Consistent comparison of aware and naive timestamps.
 - Conservative rejection of invalid expiry validation inputs.
 
-These improvements reduce the possibility of incorrect
-automatic rescue eligibility decisions caused by invalid
-or inconsistent timestamp values.
+These improvements reduce incorrect eligibility decisions
+caused by invalid or inconsistent timestamp values.
 
 ### 4.9 Sharing and Rescue Integration Contract
 
-A proposed integration contract has been prepared to
-coordinate Rescue Management with Food Sharing and
-Claim Management.
+An integration contract has been prepared to coordinate
+Rescue Management with Food Sharing and Claim Management.
 
 Document:
 
@@ -211,19 +221,95 @@ The contract covers:
 - Active listing and duplicate prevention.
 - Pickup window validation.
 - Claim timeout coordination.
+- Authentication requirements.
 - Transaction and concurrency requirements.
 - Timestamp conventions.
 - Error handling expectations.
 - Integration testing requirements.
 - Automatic sharing activation conditions.
 
-The contract is a proposed integration agreement.
+The initial contract was prepared on 24 December 2026.
 
-Member 5 must confirm the proposed interfaces before
-the actual sharing integration is completed.
+It was updated on 26 December 2026 following a review
+of Member 5's initial sharing implementation.
 
-The document does not represent an implemented
+Current status:
+
+Implementation reviewed; integration pending.
+
+The contract does not represent an implemented
 sharing or claim processing service.
+
+### 4.10 Food Expiry Warnings
+
+Individual food expiry warnings were implemented on
+25 December 2026.
+
+The get_expiry_warning helper supports:
+
+- Food with past expiry dates.
+- Food expiring on the current date.
+- Food with future expiry dates.
+- Missing expiry dates.
+- Invalid expiry dates.
+- Datetime expiry values.
+- Invalid current-time inputs.
+
+The Auto-Rescue interface displays appropriate expiry
+warnings when required.
+
+Warning styles support light and dark themes.
+
+Manual rescue guidance distinguishes recording previous
+food usage from recommendations about food consumption.
+
+Expiry warnings do not replace automatic rescue
+eligibility validation.
+
+### 4.11 Automated Route Validation
+
+Automated rescue route validation tests were added
+on 25 December 2026.
+
+Test file:
+
+`tests/test_rescue_routes.py`
+
+The tests provide automated coverage of rescue route
+validation and existing security protections.
+
+These tests supplement the previously performed
+manual Flask test client checks.
+
+Actual sharing listing creation remains outside
+the current route implementation.
+
+### 4.12 Scheduler Edge Cases and Failure Handling
+
+Additional scheduler tests were implemented on
+26 December 2026.
+
+Test file:
+
+`tests/test_scheduler_edge_cases.py`
+
+The additional tests cover:
+
+- Invalid automatic sharing consent values.
+- Invalid expiry dates.
+- Future Critical timestamps.
+- Mixed eligible and ineligible rescue candidates.
+- Database connection failures.
+- Database cursor creation failures.
+- Database failure handling.
+- Database resource cleanup.
+- Preservation of read-only scheduler behaviour.
+
+All 16 additional scheduler tests passed.
+
+These tests strengthen confidence in the existing
+candidate detection process without activating
+automatic listing creation.
 
 ## 5. Security Implementation
 
@@ -248,12 +334,15 @@ The module includes the following security measures:
 - UTC timestamp normalization.
 - Read-only automatic rescue candidate detection.
 
+Security protections must also be verified across
+the integrated sharing and claim management module.
+
 ## 6. Application Routes
 
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/auto-rescue` | Display at-risk food items |
-| POST | `/auto-rescue/use/<item_id>` | Mark food as used |
+| POST | `/auto-rescue/use/<item_id>` | Record food as already used |
 | POST | `/auto-rescue/share/<item_id>` | Validate a sharing request |
 
 ## 7. Database Integration
@@ -300,7 +389,7 @@ The migration introduces the following columns:
 The database migration was approved by the team,
 implemented and applied to the local development database.
 
-Verified migration results:
+Verified migration results at the time of application:
 
 - All seven existing users had consent disabled.
 - All eleven existing food items had NULL Critical timestamps.
@@ -324,6 +413,7 @@ Additional migration information is available in:
 - Automatic listing creation.
 - Claims integration.
 - ImpactLog integration.
+- Integrated transaction and concurrency protection.
 
 Database changes require coordination with the relevant
 team members.
@@ -393,7 +483,7 @@ The additional tests cover:
 - Timezone compatibility.
 - Additional expiry validation edge cases.
 
-Latest verified results:
+Verified standalone results:
 
 - Test date: 24 December 2026
 - Total tests: 45
@@ -423,16 +513,13 @@ The scheduler tests cover:
 - Empty candidate results.
 - Active listing exclusion query.
 
-Verified standalone results:
+Latest verified standalone results:
 
-- Test date: 23 December 2026
+- Test date: 26 December 2026
 - Total tests: 9
 - Passed: 9
 - Failed: 0
-- Execution time: 0.12 seconds
-
-All nine scheduler unit tests also passed in the
-combined project test suite on 24 December 2026.
+- Execution time: 0.41 seconds
 
 Run the scheduler tests using:
 
@@ -455,9 +542,6 @@ Verified standalone results:
 - Failed: 0
 - Execution time: 0.29 seconds
 
-The live scheduler database test also passed in the
-combined project test suite on 24 December 2026.
-
 Live database tests must only be executed against a
 local development or dedicated test database.
 
@@ -466,7 +550,71 @@ Run the live database test using PowerShell:
     $env:RUN_DB_TESTS = "1"
     python -m pytest tests/test_scheduler_db.py -v
 
-### 8.5 Combined Project Testing
+### 8.5 Rescue Route Testing
+
+Automated route tests are maintained in:
+
+`tests/test_rescue_routes.py`
+
+These tests were added on 25 December 2026.
+
+The tests cover existing rescue route validation
+and security behaviour.
+
+Run the route tests using:
+
+    python -m pytest tests/test_rescue_routes.py -v
+
+The route tests passed as part of the combined
+project test suite on 26 December 2026.
+
+### 8.6 Expiry Warning Testing
+
+Automated expiry warning tests are maintained in:
+
+`tests/test_rescue_expiry.py`
+
+The tests were added on 25 December 2026.
+
+Test coverage includes:
+
+- Past expiry dates.
+- Current-day expiry dates.
+- Future expiry dates.
+- Missing expiry dates.
+- Invalid expiry dates.
+- Datetime expiry values.
+- Invalid current-time inputs.
+
+Run the expiry warning tests using:
+
+    python -m pytest tests/test_rescue_expiry.py -v
+
+The expiry warning tests passed as part of the
+combined project test suite on 26 December 2026.
+
+### 8.7 Scheduler Edge Case Testing
+
+Additional automated scheduler tests are maintained in:
+
+`tests/test_scheduler_edge_cases.py`
+
+Latest verified standalone results:
+
+- Test date: 26 December 2026
+- Total tests: 16
+- Passed: 16
+- Failed: 0
+- Execution time: 0.14 seconds
+
+Run the additional scheduler tests using:
+
+    python -m pytest tests/test_scheduler_edge_cases.py -v
+
+The scheduler now has 25 unit tests across its
+two scheduler unit test files.
+
+### 8.8 Combined Project Testing
 
 The develop branch was merged into the Member 4
 development branch on 23 December 2026.
@@ -475,29 +623,34 @@ The app.py merge conflict was resolved while preserving
 both Rescue Management and Risk and Recipe functionality.
 
 The complete project test suite was executed with
-live database testing enabled.
+live database testing enabled on 26 December 2026.
 
 | Test Category | Passed |
 |---|---:|
 | Rescue decision unit tests | 45 |
-| Scheduler unit tests | 9 |
+| Original scheduler unit tests | 9 |
+| Additional scheduler edge case tests | 16 |
 | Scheduler live database test | 1 |
-| Other project tests | 37 |
-| Total | 92 |
+| Other project tests, including rescue route and expiry tests | 72 |
+| Total | 143 |
 
 Latest verified results:
 
-- Test date: 24 December 2026
-- Total tests: 92
-- Passed: 92
+- Test date: 26 December 2026
+- Total tests: 143
+- Passed: 143
 - Failed: 0
 - Skipped: 0
 - Success rate: 100%
-- Execution time: 0.70 seconds
+- Execution time: 0.95 seconds
 
-The project test count increased from 77 to 92
-following the addition of 15 timestamp and
-eligibility edge-case tests.
+### 8.9 Test Progress History
+
+| Date | Passing Project Tests |
+|---|---:|
+| 23 December 2026 | 77 |
+| 24 December 2026 | 92 |
+| 26 December 2026 | 143 |
 
 Run the complete test suite using:
 
@@ -515,15 +668,21 @@ To disable live database testing afterward:
 Passing the current test suite does not establish
 that pending sharing and claim integration is complete.
 
-### 8.6 Pending Testing
+Member 5's latest implementation has not yet been
+integrated into the Member 4 development branch.
+
+### 8.10 Pending Testing
 
 - Physical mobile device testing.
 - User-facing consent settings integration testing.
 - Critical timestamp lifecycle integration testing.
 - Automatic listing creation testing.
+- Manual Share It listing creation testing.
 - Duplicate listing prevention integration testing.
+- Concurrent listing creation testing.
 - Pickup window integration testing.
 - Claim timeout integration testing.
+- Expired listing reopening protection testing.
 - Impact logging integration testing.
 - Complete module integration testing.
 - Production scheduler testing.
@@ -551,11 +710,10 @@ that pending sharing and claim integration is complete.
 - What-if Simulator.
 - Rescue preview and acceptance.
 
-The implementation schedule for advanced features
-requires confirmation of the Semester 1 scope.
+Advanced functionality is outside the current
+Semester 1 implementation milestone.
 
-No advanced feature implementation is included in
-the current development milestone.
+No advanced feature implementation has been started.
 
 ## 10. Module Dependencies
 
@@ -567,32 +725,85 @@ the current development milestone.
 
 ### 10.1 Sharing Integration Dependency
 
-As of 25 December 2026, Member 5 has reported that
-approximately half of the sharing and claim management
-work is complete, with completion planned for the
-same day.
+On 26 December 2026, Member 5 reported completion
+of the sharing and claim management implementation.
 
-The latest remote sharing branch was checked.
+The latest remote sharing branch was fetched and reviewed.
 
 Branch:
 
 `origin/member5/sharing-claims`
 
-Latest available commit at the time of checking:
+Latest reviewed commit:
 
-`a894d46`
+`78896d1`
 
-The new sharing implementation was not yet available
-on the remote branch at the time of verification.
+Commit description:
 
-Integration will proceed after the implementation
-is available and the required interfaces have
-been reviewed and confirmed.
+Complete Member 5 food sharing and claim management
 
-### 10.2 Shared Development Branch Status
+The commit introduces:
+
+- routes/sharing.py
+- templates/listings.html
+- templates/claims.html
+
+The sharing route implementation was reviewed before
+integration with the Member 4 module.
+
+### 10.2 Identified Integration Blockers
+
+The following issues were identified during the review:
+
+- logic/sharing.py is missing from the remote branch.
+- Sharing routes import functions from the missing module.
+- A reusable listing creation service is not yet available.
+- Claim timeout processing is currently implemented
+  within the sharing routes.
+- Independent background timeout processing is pending.
+- Expired food reopening protection requires improvement.
+- Pickup window expiry protection requires improvement.
+- Authentication safeguards require review.
+- CSRF protection requires verification.
+- Duplicate listing protection requires improvement.
+- Transaction and row-locking consistency require review.
+- UTC timestamp conventions require confirmation.
+
+The missing logic module could prevent the sharing
+routes from being imported successfully.
+
+These findings were communicated to Member 5.
+
+Member 5 acknowledged the missing module and proposed
+reusable service interfaces for further implementation.
+
+The proposed interfaces have not yet been confirmed
+or verified through executable integration tests.
+
+### 10.3 Integration Decision
+
+Member 5's implementation will not be merged into
+the Member 4 branch until the required fixes and
+integration safeguards are available for review.
+
+The following features remain inactive:
+
+- Manual Share It listing creation.
+- Automatic sharing listing creation.
+- Background claim timeout processing.
+
+The existing read-only rescue scheduler remains
+independent of the incomplete sharing implementation.
+
+Detailed findings and integration requirements are
+maintained in:
+
+`docs/sharing-rescue-integration.md`
+
+### 10.4 Shared Development Branch Status
 
 The remote develop branch was checked on
-25 December 2026.
+26 December 2026.
 
 No additional develop commits were missing from
 the Member 4 development branch at the time
@@ -600,9 +811,24 @@ of verification.
 
 No additional develop merge was required.
 
+### 10.5 Proposed Integration Sequence
+
+1. Member 5 completes the missing sharing logic.
+2. Member 5 commits and pushes the required fixes.
+3. Member 4 reviews the updated implementation.
+4. The team confirms the reusable service interfaces.
+5. The team verifies timestamp and pickup window policies.
+6. The required branches are integrated through develop.
+7. Manual Share It is connected to the listing service.
+8. Automatic listing creation is connected to the scheduler.
+9. Claim timeout processing is connected to the scheduler.
+10. Integration and regression tests are executed.
+11. Automatic sharing is activated only after approval
+    and successful verification.
+
 ## 11. Development Status
 
-Last updated: 25 December 2026
+Last updated: 26 December 2026
 
 ### Completed
 
@@ -631,11 +857,21 @@ Last updated: 25 December 2026
 - UTC timestamp normalization.
 - Invalid and future timestamp rejection.
 - Additional timestamp and eligibility edge-case tests.
-- Proposed sharing and rescue integration contract.
-- 92 passing project tests.
+- Sharing and rescue integration contract.
+- Automated rescue route validation tests.
+- Individual food expiry warnings.
+- Improved food safety guidance.
+- Automated expiry warning tests.
+- Additional scheduler edge case tests.
+- Scheduler database failure handling tests.
+- Member 5 initial implementation review.
+- Integration blocker documentation.
+- Integration safeguard documentation.
+- 143 passing project tests.
 
 ### Pending
 
+- Member 5 missing sharing logic implementation.
 - Confirmation of sharing integration interfaces.
 - User-facing consent settings integration.
 - Critical timestamp lifecycle integration.
@@ -699,7 +935,30 @@ for the 5 January 2027 deadline.
 - Checked the latest shared develop branch.
 - Updated Rescue Management implementation documentation.
 - Recorded current integration dependencies.
-- Updated verified testing results and development milestones.
+- Added automated rescue route validation tests.
+- Implemented individual food expiry warnings.
+- Improved food safety and manual rescue guidance.
+- Added expiry warning styles for light and dark themes.
+- Added automated expiry warning tests.
+- Committed and pushed development improvements.
+
+### 26 December 2026
+
+- Fetched Member 5's latest sharing implementation.
+- Reviewed sharing route implementation.
+- Identified the missing logic/sharing.py module.
+- Identified authentication and transaction safeguards.
+- Identified claim timeout integration requirements.
+- Communicated integration blockers to Member 5.
+- Added 16 scheduler edge case and failure handling tests.
+- Verified all nine original scheduler unit tests.
+- Verified all 16 additional scheduler tests.
+- Executed the complete project test suite.
+- Successfully passed all 143 project tests.
+- Verified zero failed or skipped tests.
+- Updated the sharing and rescue integration contract.
+- Recorded integration safeguards and activation conditions.
+- Updated Rescue Management documentation.
 
 ### Recent Commit References
 
@@ -715,3 +974,44 @@ for the 5 January 2027 deadline.
 | 93bae5b | Document sharing and rescue integration contract |
 | a4f798a | Improve rescue timestamp and eligibility validation |
 | 4429522 | Add rescue timestamp and eligibility edge case tests |
+| b3f8575 | Improve rescue expiry warnings and food safety guidance |
+| d8bf7b7 | Add scheduler edge case and failure handling tests |
+| d502cd9 | Document sharing integration review and safeguards |
+
+## 13. Semester 1 Scope Control
+
+The current implementation focuses on core Rescue
+Decision Management functionality and its required
+integration with other team modules.
+
+Advanced forecasting, simulation, rescue scoring and
+other advanced functionality are not included in
+the current development milestone.
+
+The remaining development effort will prioritize
+functional integration, database consistency,
+security, testing and reliable operation.
+
+## 14. Current Limitations
+
+- Automatic rescue detection remains read-only.
+- Automatic listing creation is not active.
+- Share It listing creation remains pending.
+- Member 5's missing sharing logic requires completion.
+- Claim timeout scheduling remains pending.
+- User-facing consent management requires integration.
+- Critical timestamp lifecycle management requires integration.
+- Impact logging requires coordination.
+- End-to-end sharing integration tests remain pending.
+- Physical mobile device testing remains pending.
+- Production scheduler configuration remains pending.
+
+The current passing test suite validates the existing
+implementation, not the unfinished integrated system.
+
+## 15. Related Documentation
+
+- docs/auto-rescue-migration-proposal.md
+- docs/sharing-rescue-integration.md
+
+Last updated: 26 December 2026
