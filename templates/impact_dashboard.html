@@ -1,44 +1,37 @@
-{% extends "base.html" %}
-{% block title %}Impact Dashboard — RescueLoop{% endblock %}
-{% block app_content %}
-<div class="page-head">
-  <div>
-    <h1>Impact Dashboard</h1>
-    <p style="color:var(--muted); font-size:13px;">DB status: {{ "Connected" if summary.db_connected else "Fallback mode (safe defaults)" }}</p>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Impact Dashboard — Rescue Loop</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    nav a { margin-right: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; }
+    .note { color: #555; font-size: 0.9rem; }
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <a href="/impact">Dashboard</a>
+    <a href="/impact/log">Impact Log</a>
+    <a href="/impact/insights">Insights &amp; Report</a>
+  </nav>
+  <h1>Impact Dashboard</h1>
+  <p class="note">DB status: {{ "Connected" if summary.db_connected else "Fallback mode (safe defaults)" }}</p>
+  <div class="grid">
+    <div class="card"><strong>Saved (30d)</strong><div>{{ summary.saved_kg }} kg</div></div>
+    <div class="card"><strong>Wasted (30d)</strong><div>{{ summary.wasted_kg }} kg</div></div>
+    <div class="card"><strong>Money Saved</strong><div>${{ summary.money_saved }}</div></div>
+    <div class="card"><strong>CO2 Avoided</strong><div>{{ summary.co2_avoided }} kg</div></div>
   </div>
-  <div class="nav-actions">
-    <a href="/impact" class="btn btn-sm btn-green">Dashboard</a>
-    <a href="/impact/log" class="btn btn-sm">Impact Log</a>
-    <a href="/impact/insights" class="btn btn-sm">Insights &amp; Report</a>
-  </div>
-</div>
-
-<div class="grid-4" style="margin-bottom:24px;">
-  <div class="card">
-    <div style="font-size:12px; color:var(--muted);">Saved (30d)</div>
-    <h2 style="font-size:24px; color:var(--green); margin-top:4px;">{{ summary.saved_kg }} kg</h2>
-  </div>
-  <div class="card">
-    <div style="font-size:12px; color:var(--muted);">Wasted (30d)</div>
-    <h2 style="font-size:24px; margin-top:4px;">{{ summary.wasted_kg }} kg</h2>
-  </div>
-  <div class="card">
-    <div style="font-size:12px; color:var(--muted);">Money Saved</div>
-    <h2 style="font-size:24px; color:var(--green); margin-top:4px;">${{ summary.money_saved }}</h2>
-  </div>
-  <div class="card">
-    <div style="font-size:12px; color:var(--muted);">CO2 Avoided</div>
-    <h2 style="font-size:24px; color:var(--green); margin-top:4px;">{{ summary.co2_avoided }} kg</h2>
-  </div>
-</div>
-
-<div class="card">
-  <h3 style="margin-bottom:10px;">Pending Team Dependencies (Fallback)</h3>
-  <ul style="margin-left:18px; font-size:13px; color:var(--muted);">
+  <h2>Pending Team Dependencies (Fallback)</h2>
+  <ul>
     <li>Rescue score: {{ summary.dependencies.rescue_score if summary.dependencies.rescue_score is not none else "Pending (Member 4)" }}</li>
     <li>At-risk items: {{ summary.dependencies.at_risk_items }}</li>
     <li>Live listings: {{ summary.dependencies.live_listings }}</li>
     <li>Pending claims: {{ summary.dependencies.pending_claims }}</li>
   </ul>
-</div>
-{% endblock %}
+</body>
+</html>

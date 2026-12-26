@@ -1,82 +1,64 @@
-{% extends "base.html" %}
-{% block title %}Impact Log — RescueLoop{% endblock %}
-{% block app_content %}
-<div class="page-head">
-  <div>
-    <h1>Impact Log</h1>
-    <p style="color:var(--muted); font-size:13px;">Record food used, shared, or wasted to track your savings.</p>
-  </div>
-  <div class="nav-actions">
-    <a href="/impact" class="btn btn-sm">Dashboard</a>
-    <a href="/impact/log" class="btn btn-sm btn-green">Impact Log</a>
-    <a href="/impact/insights" class="btn btn-sm">Insights &amp; Report</a>
-  </div>
-</div>
-
-{% if message %}
-<div class="demo-box" style="margin-bottom:16px; color:var(--green); font-weight:600;">
-  {{ message }}
-</div>
-{% endif %}
-
-{% if errors %}
-<div class="error-box">
-  <strong>Please fix:</strong>
-  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
-</div>
-{% endif %}
-
-<div class="card" style="margin-bottom:24px;">
-  <h3 style="margin-bottom:12px;">Log Food Outcome</h3>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Impact Log — Rescue Loop</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    nav a { margin-right: 1rem; }
+    form { display: grid; gap: 0.75rem; max-width: 440px; margin: 1.5rem 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { border: 1px solid #ddd; padding: 0.5rem; text-align: left; }
+    .err { color: #b00020; }
+    .msg { color: #0a6b2b; }
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <a href="/impact">Dashboard</a>
+    <a href="/impact/log">Impact Log</a>
+    <a href="/impact/insights">Insights &amp; Report</a>
+  </nav>
+  <h1>Impact Log</h1>
+  {% if message %}<p class="msg">{{ message }}</p>{% endif %}
+  {% if errors %}
+    <ul class="err">
+      {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+  {% endif %}
   <form method="post" action="/impact/log">
-    <div class="form-row">
-      <div class="field">
-        <label>Food name</label>
-        <input type="text" name="food_name" placeholder="e.g., Sourdough loaf" required>
-      </div>
-      <div class="field">
-        <label>Category</label>
-        <select name="category">
-          {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
-        </select>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="field">
-        <label>Outcome</label>
-        <select name="outcome">
-          <option value="used">used</option>
-          <option value="shared">shared</option>
-          <option value="wasted">wasted</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Weight (kg)</label>
-        <input type="number" step="0.01" min="0.01" name="weight_kg" placeholder="0.50" required>
-      </div>
-    </div>
-    <button type="submit" class="btn btn-green">Save Entry</button>
+    <label>Food name <input name="food_name" required></label>
+    <label>Category
+      <select name="category">
+        {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Outcome
+      <select name="outcome">
+        <option value="used">used</option>
+        <option value="shared">shared</option>
+        <option value="wasted">wasted</option>
+      </select>
+    </label>
+    <label>Weight (kg) <input type="number" step="0.01" min="0.01" name="weight_kg" required></label>
+    <button type="submit">Save Entry</button>
   </form>
-</div>
-
-<table>
-  <thead>
-    <tr><th>Date</th><th>Food</th><th>Category</th><th>Outcome</th><th>Weight (kg)</th></tr>
-  </thead>
-  <tbody>
-    {% for row in items %}
-    <tr>
-      <td>{{ row.logged_date }}</td>
-      <td><strong>{{ row.food_name }}</strong></td>
-      <td>{{ row.category }}</td>
-      <td style="text-transform:capitalize; font-weight:600; color:{% if row.outcome == 'wasted' %}var(--err-text){% else %}var(--green){% endif %};">
-        {{ row.outcome }}
-      </td>
-      <td>{{ row.weight_kg }} kg</td>
-    </tr>
-    {% else %}
-    <tr><td colspan="5" style="text-align:center; color:var(--muted);">No entries yet.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-{% endblock %}
+  <table>
+    <thead><tr><th>Date</th><th>Food</th><th>Category</th><th>Outcome</th><th>Weight (kg)</th></tr></thead>
+    <tbody>
+      {% for row in items %}
+      <tr>
+        <td>{{ row.logged_date }}</td>
+        <td>{{ row.food_name }}</td>
+        <td>{{ row.category }}</td>
+        <td>{{ row.outcome }}</td>
+        <td>{{ row.weight_kg }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No entries yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
