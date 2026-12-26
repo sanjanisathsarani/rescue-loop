@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}RescueLoop — Create your account{% endblock %}
+{% block public_content %}
+<div class="auth-wrap" style="max-width:560px;">
+  <div class="auth-card">
+    <h1>Create your account</h1>
+    <p class="sub">Choose your role, set your area and tell us how to reach you.</p>
+
+    {% if errors %}
+    <div class="error-box">
+      <strong>Please fix:</strong>
+      <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <div class="form-row">
+        <div class="field">
+          <label>Full name or organisation</label>
+          <input type="text" name="name" value="{{ form.get('name', '') }}">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" value="{{ form.get('email', '') }}">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Phone number</label>
+          <input type="text" name="phone" placeholder="+1 555-0100" value="{{ form.get('phone', '') }}">
+          <div class="hint">Owners and receivers call each other to arrange pickup.</div>
+        </div>
+        <div class="field">
+          <label>I am a</label>
+          <select name="role">
+            <option value="Household" {% if form.get('role') == 'Household' %}selected{% endif %}>Household</option>
+            <option value="Charity" {% if form.get('role') == 'Charity' %}selected{% endif %}>Charity</option>
+            <option value="Store" {% if form.get('role') == 'Store' %}selected{% endif %}>Store</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Area</label>
+          <select name="area">
+            <option value="Central" {% if form.get('area') == 'Central' %}selected{% endif %}>Central</option>
+            <option value="North" {% if form.get('area') == 'North' %}selected{% endif %}>North</option>
+            <option value="East" {% if form.get('area') == 'East' %}selected{% endif %}>East</option>
+            <option value="Harbour" {% if form.get('area') == 'Harbour' %}selected{% endif %}>Harbour</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Notifications</label>
+          <select name="notifications">
+            <option value="Push" {% if form.get('notifications') == 'Push' %}selected{% endif %}>Push</option>
+            <option value="Email" {% if form.get('notifications') == 'Email' %}selected{% endif %}>Email</option>
+            <option value="Both" {% if form.get('notifications') == 'Both' %}selected{% endif %}>Both</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="reg_pw" name="password">
+            <button type="button" class="pw-toggle" onclick="togglePw('reg_pw', this)">Show</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Confirm password</label>
+          <div class="pw-wrap">
+            <input type="password" id="reg_pw2" name="confirm_password">
+            <button type="button" class="pw-toggle" onclick="togglePw('reg_pw2', this)">Show</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" name="safety_agreed" value="1">
+        <span>I understand that only sealed, low-risk food should be shared and that donors are responsible for the food they list.</span>
+      </label>
+
+      <button type="submit" class="btn btn-green btn-full">Create account</button>
+    </form>
+
+    <p style="text-align:center; font-size:13px; margin-top:14px;">
+      Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
