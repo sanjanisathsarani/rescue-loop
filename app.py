@@ -16,6 +16,11 @@ app.register_blueprint(impact_ui)
 app.register_blueprint(auth_bp)
 app.register_blueprint(risk_recipes_bp)
 
+try:
+    from routes.sharing import sharing_bp
+    app.register_blueprint(sharing_bp)
+except ImportError as e:
+    print(f"Skipping sharing_bp (missing file): {e}")
 
 @app.route("/health")
 def health():

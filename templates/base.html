@@ -13,20 +13,21 @@
       <div>
         <a href="{{ url_for('auth.users_list') }}" class="brand" style="display:block; padding: 0 8px 10px;">RescueLoop</a>
 
-        <div class="nav-group-title">Daily Work</div>
-        <a href="#" class="side-link">Dashboard</a>
+                <div class="nav-group-title">Daily Work</div>
+        <a href="/impact" class="side-link {% if request.path == '/impact' %}active{% endif %}">Dashboard</a>
         <a href="#" class="side-link">Food items</a>
         <a href="#" class="side-link">AI Food Scanner</a>
         <a href="#" class="side-link">Auto-Rescue</a>
-        <a href="#" class="side-link">Listings</a>
-        <a href="#" class="side-link">Claims</a>
+        <a href="/listings" class="side-link {% if request.path == '/listings' %}active{% endif %}">Listings</a>
+        <a href="/claims" class="side-link {% if request.path == '/claims' %}active{% endif %}">Claims</a>
 
         <div class="nav-group-title">Insights</div>
-        <a href="#" class="side-link">Impact log</a>
-        <a href="#" class="side-link">Insights &amp; report</a>
+        <a href="/impact/log" class="side-link {% if request.path == '/impact/log' %}active{% endif %}">Impact log</a>
+        <a href="/impact/insights" class="side-link {% if request.path == '/impact/insights' %}active{% endif %}">Insights &amp; report</a>
 
         <div class="nav-group-title">Setup</div>
-        <a href="{{ url_for('auth.users_list') }}" class="side-link active">Users</a>
+        <a href="{{ url_for('auth.users_list') }}" class="side-link {% if request.path == '/users' %}active{% endif %}">Users</a>
+
       </div>
 
       <div>

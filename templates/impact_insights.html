@@ -1,45 +1,58 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Insights &amp; Report — Rescue Loop</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
-    nav a { margin-right: 1rem; }
-    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
-    th, td { border: 1px solid #ddd; padding: 0.5rem; text-align: left; }
-    @media print { nav, button { display: none; } }
-  </style>
-</head>
-<body>
-  <nav>
-    <a href="/impact">Dashboard</a>
-    <a href="/impact/log">Impact Log</a>
-    <a href="/impact/insights">Insights &amp; Report</a>
-  </nav>
-  <h1>Insights &amp; Report</h1>
-  <button type="button" onclick="window.print()">Print Report</button>
-  <table>
-    <thead><tr><th>Category</th><th>Used</th><th>Shared</th><th>Wasted</th><th>Waste Rate</th></tr></thead>
-    <tbody>
-      {% for row in summary.by_category %}
-      <tr>
-        <td>{{ row.category }}</td>
-        <td>{{ row.used }}</td>
-        <td>{{ row.shared }}</td>
-        <td>{{ row.wasted }}</td>
-        <td>{{ (row.waste_rate * 100) | round(1) }}%</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  <h2>Repeat Waste Advice (3+ in 30 days)</h2>
-  <ul>
-    {% for item in summary.repeat_waste %}
-      <li><strong>{{ item.category }}</strong> ({{ item.count }}): {{ item.advice }}</li>
+{% extends "base.html" %}
+{% block title %}Insights &amp; Report — RescueLoop{% endblock %}
+{% block app_content %}
+<style>
+  @media print {
+    .sidebar, .nav-actions, .print-hide { display: none !important; }
+    .main-content { padding: 0 !important; }
+  }
+</style>
+
+<div class="page-head">
+  <div>
+    <h1>Insights &amp; Report</h1>
+    <p style="color:var(--muted); font-size:13px;">Category waste breakdown and repeat-waste habit advice.</p>
+  </div>
+  <div class="nav-actions">
+    <a href="/impact" class="btn btn-sm">Dashboard</a>
+    <a href="/impact/log" class="btn btn-sm">Impact Log</a>
+    <a href="/impact/insights" class="btn btn-sm btn-green">Insights &amp; Report</a>
+    <button type="button" onclick="window.print()" class="btn btn-sm print-hide">Print Report</button>
+  </div>
+</div>
+
+<h2 style="font-size:17px; margin-bottom:12px;">Category Breakdown</h2>
+<table style="margin-bottom:24px;">
+  <thead>
+    <tr><th>Category</th><th>Used (kg)</th><th>Shared (kg)</th><th>Wasted (kg)</th><th>Waste Rate</th></tr>
+  </thead>
+  <tbody>
+    {% for row in summary.by_category %}
+    <tr>
+      <td><strong>{{ row.category }}</strong></td>
+      <td>{{ row.used }}</td>
+      <td>{{ row.shared }}</td>
+      <td>{{ row.wasted }}</td>
+      <td>{{ (row.waste_rate * 100) | round(1) }}%</td>
+    </tr>
     {% else %}
-      <li>No repeat waste alerts in the last 30 days.</li>
+    <tr><td colspan="5" style="text-align:center; color:var(--muted);">No category data logged yet.</td></tr>
     {% endfor %}
-  </ul>
-</body>
-</html>
+  </tbody>
+</table>
+
+<h2 style="font-size:17px; margin-bottom:12px;">Repeat Waste Advice (3+ in 30 days)</h2>
+<div class="grid-4">
+  {% for item in summary.repeat_waste %}
+  <div class="card">
+    <h3>{{ item.category }} ({{ item.count }} times)</h3>
+    <p>{{ item.advice }}</p>
+  </div>
+  {% else %}
+  <div class="card">
+    <h3>Great Job!</h3>
+    <p>No repeat waste alerts in the last 30 days.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
