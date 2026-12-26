@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rescue Loop - Food Inventory</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f7f2;
+            margin: 0;
+        }
+
+        header {
+            background: #216b45;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px #dddddd;
+        }
+
+        input, select {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #216b45;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .delete {
+            background: #c0392b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #dddddd;
+            text-align: left;
+        }
+
+        th {
+            background: #216b45;
+            color: white;
+        }
+
+        .status {
+            color: #216b45;
+            font-weight: bold;
+        }
+
+        a {
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Rescue Loop</h1>
+    <p>Food Waste Prevention and Sharing System</p>
+    <a href="{{ url_for('auth.logout') }}">Logout</a>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Add Food Item</h2>
+
+        <form action="{{ url_for('items.add_item') }}" method="POST">
+
+            <input type="text" name="name"
+                   placeholder="Food Name" required>
+
+            <input type="text" name="quantity"
+                   placeholder="Quantity" required>
+
+            <select name="category" required>
+                <option>Dairy</option>
+                <option>Produce</option>
+                <option>Bakery</option>
+                <option>Meat &amp; fish</option>
+                <option>Cooked meals</option>
+                <option>Pantry</option>
+            </select>
+
+            <select name="storage" required>
+                <option>Fridge</option>
+                <option>Freezer</option>
+                <option>Pantry</option>
+            </select>
+
+            <input type="number" name="shelf_life_days"
+                   placeholder="Shelf Life (Days)"
+                   min="0" required>
+
+            <button type="submit">Add Food</button>
+
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>My Food Inventory</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Food Name</th>
+                    <th>Quantity</th>
+                    <th>Category</th>
+                    <th>Storage</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.storage }}</td>
+                    <td>{{ item.expiry_date }}</td>
+                    <td class="status">{{ item.status }}</td>
+
+                    <td>
+                        <details>
+                            <summary>Edit</summary>
+
+                            <form action="{{ url_for('items.edit_item', item_id=item.item_id) }}"
+                                  method="POST">
+
+                                <input name="name"
+                                       value="{{ item.name }}" required>
+
+                                <input name="quantity"
+                                       value="{{ item.quantity }}" required>
+
+                                <select name="category">
+                                    {% for category in ['Dairy', 'Produce', 'Bakery', 'Meat & fish', 'Cooked meals', 'Pantry'] %}
+                                    <option {% if item.category == category %}selected{% endif %}>
+                                        {{ category }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+
+                                <select name="storage">
+                                    {% for storage in ['Fridge', 'Freezer', 'Pantry'] %}
+                                    <option {% if item.storage == storage %}selected{% endif %}>
+                                        {{ storage }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+
+                                <button type="submit">Save</button>
+                            </form>
+                        </details>
+
+                        <form action="{{ url_for('items.delete_item', item_id=item.item_id) }}"
+                              method="POST"
+                              onsubmit="return confirm('Delete this food item?')">
+
+                            <button class="delete" type="submit">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7">No food items added yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
