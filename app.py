@@ -1,7 +1,14 @@
 from flask import Flask, jsonify
 from db import get_db
+from routes.items import items_bp
+from routes.auth import auth_bp
+import os
 
 app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY") or os.urandom(32)
+
+app.register_blueprint(auth_bp)
+app.register_blueprint(items_bp)
 
 @app.route("/")
 def index():
