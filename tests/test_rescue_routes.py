@@ -298,6 +298,7 @@ def test_use_item_resolves_eligible_food(
 
     assert "UPDATE Items" in update_query
     assert "SET status = 'Resolved'" in update_query
+    assert "critical_since = NULL" in update_query
     assert "owner_id = %s" in update_query
     assert parameters == (ITEM_ID, USER_ID)
 

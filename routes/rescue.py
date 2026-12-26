@@ -129,9 +129,11 @@ def use_item(item_id):
             flash("This food item has an active listing.", "error")
             return redirect(url_for("rescue.auto_rescue"))
 
+        # Resolve the item and clear its Critical timestamp atomically.
         cursor.execute("""
             UPDATE Items
-            SET status = 'Resolved'
+            SET status = 'Resolved',
+                critical_since = NULL
             WHERE item_id = %s AND owner_id = %s
         """, (item_id, session["user_id"]))
 
