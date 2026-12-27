@@ -25,7 +25,7 @@ def risk_recipes():
                    shelf_life_days, expiry_date, status
             FROM Items
             WHERE owner_id = %s
-              AND status IN ('Safe', 'Use Soon', 'Critical')
+              AND status IN ('Safe', 'Use Soon', 'Critical', 'Expired')
             ORDER BY expiry_date ASC
             """,
             (user_id,)
