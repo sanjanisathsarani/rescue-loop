@@ -9,7 +9,7 @@ from routes.risk_recipes import risk_recipes_bp
 
 load_dotenv()
 
-app = Flask(_name_)
+app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY") or os.urandom(32)
 
 app.register_blueprint(impact_bp)
