@@ -1243,3 +1243,130 @@ Member 6:
 Automatic rescue detection remains read-only.
 
 No additional Semester 2 functionality has been introduced. Further implementation will follow the confirmed Semester 1 requirements and team integration decisions.
+
+## 18. Risk Persistence Compatibility Testing — 28 December 2026
+
+### 18.1 Testing Objective
+
+Verify compatibility between Member 3's risk persistence implementation and Member 4's automatic rescue eligibility detection without prematurely integrating unmerged team changes.
+
+### 18.2 Isolated Testing Environment
+
+A temporary local branch, `member4/risk-compatibility-test`, was used to evaluate the combined implementation.
+
+Member 3's changes were temporarily merged for compatibility testing without permanently modifying the original Member 4 development branch.
+
+### 18.3 Database Backup and Migration 004
+
+Before applying migration 004, a database backup was created using MySQL Workbench.
+
+Backup details:
+
+- File: `rescue_loop_before_migration_004.sql`
+- Tables exported: 5 of 5
+- File size: 10,730 bytes
+- Export date: 28 December 2026
+- Export status: Successful
+
+Migration 004 was applied successfully to the local database.
+
+The migration adds the Expired status to the Items status ENUM while preserving the existing status values, nullable configuration and Safe default value.
+
+The updated database schema was verified successfully.
+
+The database backup remains outside the Git repository.
+
+### 18.4 Risk Persistence Compatibility
+
+The combined implementation was evaluated against the following requirements:
+
+- Critical status detection.
+- Initial Critical timestamp assignment.
+- Preservation of an existing Critical timestamp.
+- Timestamp reset when leaving Critical status.
+- Timestamp reassignment when re-entering Critical status.
+- Expired status handling.
+- Protection of Listed, Claimed and Resolved statuses.
+- Compatibility with automatic rescue eligibility detection.
+
+### 18.5 New Live Database Integration Test
+
+A new integration test was developed:
+
+`tests/test_risk_rescue_integration_db.py`
+
+The test evaluates the interaction between Member 3's risk persistence logic and Member 4's automatic rescue detection using a live MySQL database.
+
+The test uses temporary database records and includes cleanup logic.
+
+Individual integration test result:
+
+- Passed: 1
+- Failed: 0
+- Execution time: 0.40 seconds
+
+### 18.6 Combined Regression Test Results
+
+| Result | Count |
+|---|---:|
+| Total tests | 168 |
+| Passed | 168 |
+| Failed | 0 |
+| Skipped | 0 |
+
+Execution time: 1.08 seconds.
+
+Live MySQL database testing was enabled.
+
+These results demonstrate compatibility under the tested conditions.
+
+### 18.7 Safe Restoration of the Development Branch
+
+The new integration test was backed up outside the repository.
+
+The original test file and backup were verified using matching SHA-256 hashes.
+
+The temporary merge was aborted successfully.
+
+The temporary integration test was removed from the working tree after its backup was verified.
+
+The original `member4/rescue-management` branch was restored successfully.
+
+Member 3's unmerged implementation was not permanently integrated or pushed from the compatibility testing branch.
+
+### 18.8 Final Member 4 Regression Testing
+
+Following restoration of the original development branch, the full regression test suite was executed again.
+
+| Result | Count |
+|---|---:|
+| Total tests | 151 |
+| Passed | 151 |
+| Failed | 0 |
+| Skipped | 0 |
+
+Execution time: 1.19 seconds.
+
+Live MySQL database testing was disabled after verification.
+
+The working tree was confirmed clean and synchronized with the remote Member 4 branch.
+
+### 18.9 Current Limitations and Remaining Dependencies
+
+- Member 3's permanent risk persistence integration remains pending.
+- Migration 004 remains applied to the local database.
+- The new integration test remains backed up separately until its dependencies are available.
+- The 168 passing tests represent the temporary combined implementation, not the current Member 4 branch.
+- Automatic rescue detection remains read-only.
+- Automatic listing creation remains inactive.
+- Sharing and claim timeout integration remain subject to team coordination and confirmed Semester 1 requirements.
+
+### 18.10 Conclusion
+
+Compatibility testing between risk persistence and automatic rescue detection was successful under the tested conditions.
+
+The original Member 4 implementation remains stable, with all 151 existing regression tests passing.
+
+No premature integration of Member 3's implementation was performed.
+
+No additional Semester 2 functionality was introduced.
