@@ -21,24 +21,27 @@ def calculate_status_transition(
 
     return calculated_status, None
 
-def recalculate_food_risks(conn, today=None, now_utc=None):
+def recalculate_food_risks(
+    conn, today=None, now_utc=None, *, owner_id=None
+):
     cur = conn.cursor(dictionary=True)
 
     try:
         cur.execute("""
-            SELECT item_id, status, critical_since,
-                   expiry_date, shelf_life_days
-            FROM Items
-            WHERE status IN (
-                'Safe', 'Use Soon', 'Critical', 'Expired'
-            )
-            OR (
-                status IN ('Listed', 'Claimed', 'Resolved')
-                AND critical_since IS NOT NULL
-            )
-            ORDER BY item_id
-            FOR UPDATE
-        """)
+    SELECT item_id, status, critical_since,
+           expiry_date, shelf_life_days
+    FROM Items
+    WHERE (
+        status IN ('Safe', 'Use Soon', 'Critical', 'Expired')
+        OR (
+            status IN ('Listed', 'Claimed', 'Resolved')
+            AND critical_since IS NOT NULL
+        )
+    )
+    AND (%s IS NULL OR owner_id = %s)
+    ORDER BY item_id
+    FOR UPDATE
+""", (owner_id, owner_id))
 
         items = cur.fetchall()
 
