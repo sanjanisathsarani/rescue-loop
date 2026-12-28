@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% block title %}Auto-Rescue | RescueLoop{% endblock %}
 
@@ -47,6 +46,8 @@
             <p>
                 Review food expiry dates and choose an
                 appropriate rescue action.
+                Only mark food as used if it has already been used.
+                Do not consume or share expired food.
             </p>
         </div>
 
@@ -99,7 +100,7 @@
 
                                 <form method="POST"
                                       action="{{ url_for('rescue.use_item', item_id=item.item_id) }}"
-                                      onsubmit="return confirm('Confirm that this food item has already been used? This action only records previous use and is not a recommendation to consume the food.');">
+                                      onsubmit="return confirm('Has this food item already been used? Only confirm to record previous use. Do not consume expired or unsafe food.');">
 
                                     <input type="hidden"
                                            name="csrf_token"
@@ -107,8 +108,8 @@
 
                                     <button type="submit"
                                             class="rescue-btn rescue-btn-use"
-                                            title="Record food that has already been used">
-                                        Use It
+                                            title="Record previous use of this food item">
+                                        Mark as Used
                                     </button>
 
                                 </form>
@@ -157,8 +158,9 @@
         </p>
 
         <p>
-            <strong>Use It:</strong>
+            <strong>Mark as Used (Use It):</strong>
             Record food that has already been used.
+            Only select this action to record previous use.
             This action does not recommend consuming
             expired or unsafe food.
         </p>
