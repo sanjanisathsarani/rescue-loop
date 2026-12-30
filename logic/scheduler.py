@@ -1,9 +1,11 @@
 """Background scheduler for automatic food rescue."""
 
 import logging
+import os
 from datetime import datetime, timezone
 from apscheduler.schedulers.background import BackgroundScheduler
 from db import get_db
+from scripts.recalculate_risk import run_risk_update
 from logic.rescue import (
     is_auto_rescue_eligible,
     AUTO_RESCUE_STATUS
@@ -101,6 +103,15 @@ def process_auto_rescue():
             conn.close()
 
 
+def run_rescue_cycle():
+    """Optionally refresh risk before running the read-only detector."""
+    if os.getenv("RESCUE_REFRESH_RISK") == "1":
+        # Let failures propagate so we never scan after a failed refresh.
+        updated = run_risk_update()
+        logger.info("Refreshed risk for %s changed items.", updated)
+    return process_auto_rescue()
+
+
 def start_scheduler():
     """Start the background rescue scheduler."""
 
@@ -108,7 +119,7 @@ def start_scheduler():
         return
 
     scheduler.add_job(
-        process_auto_rescue,
+        run_rescue_cycle,
         trigger="interval",
         minutes=5,
         id="auto_rescue_job",

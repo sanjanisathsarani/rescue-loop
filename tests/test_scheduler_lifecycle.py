@@ -33,7 +33,7 @@ def test_scheduler_job_configuration(mock_scheduler):
     scheduler.start_scheduler()
 
     mock_scheduler.add_job.assert_called_once_with(
-        scheduler.process_auto_rescue,
+        scheduler.run_rescue_cycle,
         trigger="interval",
         minutes=5,
         id="auto_rescue_job",
@@ -78,3 +78,32 @@ def test_stopped_scheduler_does_not_shutdown(mock_scheduler):
     scheduler.stop_scheduler()
 
     mock_scheduler.shutdown.assert_not_called()
+
+
+def test_cycle_defaults_to_detection_only(monkeypatch):
+    monkeypatch.delenv("RESCUE_REFRESH_RISK", raising=False)
+    refresh = MagicMock()
+    monkeypatch.setattr(scheduler, "run_risk_update", refresh)
+    monkeypatch.setattr(scheduler, "process_auto_rescue", lambda: [1])
+    assert scheduler.run_rescue_cycle() == [1]
+    refresh.assert_not_called()
+
+
+def test_cycle_refreshes_before_detection(monkeypatch):
+    monkeypatch.setenv("RESCUE_REFRESH_RISK", "1")
+    steps = []
+    monkeypatch.setattr(scheduler, "run_risk_update", lambda: steps.append("refresh"))
+    monkeypatch.setattr(scheduler, "process_auto_rescue", lambda: steps.append("scan"))
+    scheduler.run_rescue_cycle()
+    assert steps == ["refresh", "scan"]
+
+
+def test_cycle_skips_scan_after_refresh_failure(monkeypatch):
+    monkeypatch.setenv("RESCUE_REFRESH_RISK", "1")
+    refresh = MagicMock(side_effect=RuntimeError("Refresh failed"))
+    scan = MagicMock()
+    monkeypatch.setattr(scheduler, "run_risk_update", refresh)
+    monkeypatch.setattr(scheduler, "process_auto_rescue", scan)
+    with pytest.raises(RuntimeError, match="Refresh failed"):
+        scheduler.run_rescue_cycle()
+    scan.assert_not_called()

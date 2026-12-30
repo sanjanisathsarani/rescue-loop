@@ -1535,3 +1535,39 @@ Automatic sharing remains disabled until the required integrations and safeguard
 Scheduler lifecycle test coverage has been improved successfully. All 163 regression tests passed, including live MySQL tests.
 
 No production scheduler behavior was changed. No additional Semester 2 functionality was introduced.
+
+## 21. Risk integration – 31 December 2026
+
+The merged branch passed 179 tests with MySQL enabled. A separate rollback-only
+MySQL test passed for Critical timestamp preservation, rescue detection after
+24 hours, consent withdrawal and expiry. It uses one transaction and does
+not exercise a background job.
+
+The five-minute job defaults to read-only detection. Setting
+`RESCUE_REFRESH_RISK=1` before starting the app enables Member 3's
+transactional risk refresh for all owners before each scan. It can lock
+and update inventory rows. Confirm migration 004 and coordinate with the
+team to avoid duplicate refresh jobs before enabling it. Leave the variable
+unset or set it to 0 and restart to return to detection only.
+
+A failed refresh rolls back and skips that scan. A successful refresh commits
+before detection. Neither mode creates listings. The scheduler still needs
+a running scheduler process.
+
+### Final verification
+
+The complete regression test suite passed successfully
+with live MySQL testing enabled.
+
+- Total tests: 183
+- Passed: 183
+- Failed: 0
+- Skipped: 0
+
+Risk persistence and rescue detection integration
+were verified successfully.
+
+Automatic risk recalculation remains disabled by
+default pending team approval. Automatic sharing
+remains disabled until the required integrations
+and safeguards are completed.
