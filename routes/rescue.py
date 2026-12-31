@@ -170,7 +170,7 @@ def share_item(item_id):
 
     try:
         cursor.execute("""
-            SELECT item_id, status
+           SELECT item_id, status, expiry_date
             FROM Items
             WHERE item_id = %s AND owner_id = %s
             FOR UPDATE
@@ -181,7 +181,9 @@ def share_item(item_id):
         if not item or not is_rescue_eligible(item["status"]):
             flash("This food item is not eligible for rescue.", "error")
             return redirect(url_for("rescue.auto_rescue"))
-
+        if is_food_expired(item.get("expiry_date")):
+            flash("Expired food or food with an invalid expiry date cannot be shared.", "error")
+            return redirect(url_for("rescue.auto_rescue"))
         cursor.execute("""
             SELECT listing_id
             FROM Listings

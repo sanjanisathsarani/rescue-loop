@@ -1,5 +1,6 @@
 
 """Automated tests for Rescue Management routes."""
+from datetime import date, timedelta
 from unittest.mock import MagicMock, patch
 import pytest
 from app import app
@@ -40,7 +41,8 @@ def mock_database():
 
         cursor.fetchone.return_value = {
             "item_id": ITEM_ID,
-            "status": "Critical"
+            "status": "Critical",
+            "expiry_date": date.today() + timedelta(days=2)
         }
 
         cursor.fetchall.return_value = []
@@ -318,7 +320,8 @@ def test_share_item_validates_without_creating_listing(
 
     cursor.fetchone.return_value = {
         "item_id": ITEM_ID,
-        "status": status
+        "status": status,
+        "expiry_date": date.today() + timedelta(days=2)
     }
 
     response = authenticated_client.post(
@@ -340,6 +343,41 @@ def test_share_item_validates_without_creating_listing(
         query = executed_call.args[0].strip().upper()
         assert query.startswith("SELECT")
 
+    connection.commit.assert_not_called()
+
+    assert_database_cleanup(connection, cursor)
+
+@pytest.mark.parametrize("expiry_date", [
+    date.today() - timedelta(days=1),
+    date.today(),
+    None,
+    "invalid-date"
+])
+def test_share_item_rejects_invalid_expiry(
+    authenticated_client, mock_database, expiry_date
+):
+    _, connection, cursor = mock_database
+
+    cursor.fetchone.return_value = {
+        "item_id": ITEM_ID,
+        "status": "Critical",
+        "expiry_date": expiry_date
+    }
+
+    response = authenticated_client.post(
+        SHARE_URL,
+        data={"csrf_token": CSRF_TOKEN}
+    )
+
+    assert response.status_code == 302
+    assert response.location.endswith("/auto-rescue")
+
+    assert (
+        "error",
+        "Expired food or food with an invalid expiry date cannot be shared."
+    ) in get_flash_messages(authenticated_client)
+
+    assert cursor.execute.call_count == 1
     connection.commit.assert_not_called()
 
     assert_database_cleanup(connection, cursor)

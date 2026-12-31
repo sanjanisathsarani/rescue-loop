@@ -1571,3 +1571,48 @@ Automatic risk recalculation remains disabled by
 default pending team approval. Automatic sharing
 remains disabled until the required integrations
 and safeguards are completed.
+
+## 22. Manual sharing expiry protection – 1 January 2027
+
+### Implementation
+
+Added backend expiry validation to the manual Share It
+route in routes/rescue.py.
+
+The route now retrieves the expiry date from the database
+and validates it before checking for active listings.
+
+Sharing is rejected when:
+
+- The food has already expired.
+- The food expires today.
+- The expiry date is missing.
+- The expiry date is invalid.
+
+### Testing
+
+Updated existing mock database records to include valid
+future expiry dates.
+
+Added four new automated tests covering expired food,
+same-day expiry, missing dates and invalid dates.
+
+### Final verification
+
+The complete regression test suite passed successfully
+with live MySQL testing enabled.
+
+- Total tests: 187
+- Passed: 187
+- Failed: 0
+- Skipped: 0
+- Execution time: 1.15 seconds
+
+### Integration status
+
+Manual and automatic sharing remain disabled pending
+integration with Member 5's reusable listing service.
+
+The new expiry validation was verified using mocked
+database records. Actual listing creation has not yet
+been tested through the rescue route.
