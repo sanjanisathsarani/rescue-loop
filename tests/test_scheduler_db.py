@@ -4,6 +4,7 @@ import os
 import pytest
 
 from datetime import datetime, timedelta, timezone
+from unittest.mock import Mock
 from db import get_db
 from logic import scheduler
 
@@ -23,6 +24,12 @@ def test_scheduler_live_database(monkeypatch):
     user_ids = []
 
     try:
+        conn.start_transaction()
+
+        reader = Mock(spec=["cursor", "close"])
+        reader.cursor.side_effect = conn.cursor
+        monkeypatch.setattr(scheduler, "get_db", lambda: reader)
+
         for consent in (1, 0):
 
             cur.execute("""
@@ -96,7 +103,7 @@ def test_scheduler_live_database(monkeypatch):
                 listing_status
             ))
 
-        conn.commit()
+
 
         candidates = scheduler.process_auto_rescue()
 
@@ -111,15 +118,8 @@ def test_scheduler_live_database(monkeypatch):
     finally:
         try:
             conn.rollback()
-
-            for user_id in user_ids:
-                cur.execute(
-                    "DELETE FROM Users WHERE user_id = %s",
-                    (user_id,)
-                )
-
-            conn.commit()
-
         finally:
-            cur.close()
-            conn.close()
+            try:
+                cur.close()
+            finally:
+                conn.close()

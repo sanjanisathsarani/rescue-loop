@@ -1616,3 +1616,65 @@ integration with Member 5's reusable listing service.
 The new expiry validation was verified using mocked
 database records. Actual listing creation has not yet
 been tested through the rescue route.
+
+## 23. Automatic rescue safeguards and database test safety - 2 January 2027
+
+### Objective
+
+Review automatic rescue eligibility safeguards and improve
+the safety of live MySQL integration testing.
+
+### Safeguards reviewed
+
+- Critical status validation.
+- User consent validation.
+- 24-hour waiting period.
+- Food expiry validation.
+- Existing open and locked listing exclusion.
+- Database exception handling.
+- Read-only automatic rescue detection.
+
+### Database testing improvements
+
+Updated `tests/test_scheduler_db.py` to use a
+rollback-only transaction.
+
+- Started an explicit database transaction.
+- Configured the scheduler to use the same test connection.
+- Removed permanent commits of temporary test records.
+- Removed manual deletion of temporary users.
+- Added rollback and reliable connection cleanup.
+- Preserved all eight existing database test scenarios.
+
+These changes reduce the risk of leaving temporary test
+records in the database.
+
+### Final verification
+
+Targeted live MySQL integration test:
+
+- Passed: 1
+- Failed: 0
+- Execution time: 0.28 seconds
+
+Complete regression test suite with live database tests enabled:
+
+- Total tests: 187
+- Passed: 187
+- Failed: 0
+- Skipped: 0
+- Execution time: 1.32 seconds
+
+Git whitespace validation completed successfully.
+
+### Integration status
+
+Automatic rescue remains in detection-only mode.
+
+Manual and automatic listing creation remain pending
+integration with Member 5's reusable listing service.
+
+Consent, expiry, eligibility and duplicate listing checks
+must be revalidated during actual listing creation.
+
+No production scheduler behaviour was changed.
