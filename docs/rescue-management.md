@@ -1678,3 +1678,66 @@ Consent, expiry, eligibility and duplicate listing checks
 must be revalidated during actual listing creation.
 
 No production scheduler behaviour was changed.
+
+## 24. Background scheduler execution verification - 3 January 2027
+
+### Objective
+
+Verify real background scheduler execution and review
+cross-module application integration.
+
+### Application integration review
+
+- Reviewed Flask application blueprint registration.
+- Verified scheduler startup configuration in debug mode.
+- Reviewed duplicate scheduler startup prevention.
+- Reviewed scheduler shutdown registration.
+- Reviewed existing scheduler lifecycle tests.
+
+### New integration test
+
+Created `tests/test_scheduler_execution.py`.
+
+The test uses a real APScheduler BackgroundScheduler
+instance with mocked rescue detection and risk refresh
+functions.
+
+The following behaviours were verified:
+
+- Successful background scheduler startup.
+- Automatic rescue job registration.
+- Successful background job execution.
+- Default detection-only behaviour.
+- No unwanted risk refresh.
+- Successful scheduler shutdown.
+
+The scheduled job was triggered immediately during testing
+without changing the production five-minute interval.
+
+### Final verification
+
+Individual scheduler execution test:
+
+- Passed: 1
+- Failed: 0
+- Execution time: 0.42 seconds
+
+Full regression testing with MySQL integration enabled:
+
+- Total tests: 188
+- Passed: 188
+- Failed: 0
+- Skipped: 0
+- Execution time: 1.50 seconds
+
+### Integration status
+
+Automatic rescue remains in detection-only mode.
+
+Manual and automatic listing creation remain pending
+integration with Member 5's reusable listing service.
+
+Production application startup and end-to-end automatic
+listing creation have not yet been verified.
+
+No production scheduler behaviour was changed.
